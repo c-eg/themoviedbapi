@@ -8,6 +8,8 @@ import java.util.Set;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import uk.co.conoregan.themoviedbapi.model.certifications.CertificationResults;
 import uk.co.conoregan.themoviedbapi.model.configuration.Country;
 import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
@@ -46,17 +48,21 @@ class AbstractJsonMappingValidatorTest {
         assertTrue(failure.getMessage().contains("$[1].unexpected_country"), failure::getMessage);
     }
 
-    @Test
-    void onlyTheSampleMovieMustHaveAllFixtureFields() throws IOException {
+    @ParameterizedTest
+    @CsvSource({
+        "poster_path, results.posterPath",
+        "genre_ids, results.genreIds"
+    })
+    void onlyTheSampleMovieMustHaveAllFixtureFields(String omittedField, String expectedPath) throws IOException {
         JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/discover/movies.json"));
-        ((ObjectNode) response.at("/results/1")).remove(List.of("poster_path", "genre_ids"));
+        ((ObjectNode) response.at("/results/1")).remove(omittedField);
         MovieResultsPage movies = OBJECT_MAPPER.treeToValue(response, MovieResultsPage.class);
         TestUtils.validateAbstractJsonMappingFields(movies, MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
 
         Collections.swap(movies.getResults(), 0, 1);
         AssertionError failure = assertThrows(AssertionError.class,
             () -> TestUtils.validateAbstractJsonMappingFields(movies, MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY));
-        assertTrue(failure.getMessage().contains("results.posterPath"), failure::getMessage);
+        assertTrue(failure.getMessage().contains(expectedPath), failure::getMessage);
     }
 
     @Test
