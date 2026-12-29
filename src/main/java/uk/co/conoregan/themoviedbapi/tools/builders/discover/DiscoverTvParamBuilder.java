@@ -94,12 +94,7 @@ public class DiscoverTvParamBuilder extends DiscoverParamBuilder<DiscoverTvParam
     }
 
     public DiscoverTvParamBuilder withNetworks(int withNetworks) {
-        if (withNetworks < 0) {
-            throw new IllegalArgumentException("withNetworks must be be >= 0");
-        }
-
-        getParams().put(PARAM_WITH_NETWORKS, String.valueOf(withNetworks));
-        return me();
+        return putNonNegative(PARAM_WITH_NETWORKS, withNetworks, "withNetworks must be be >= 0");
     }
 
     public DiscoverTvParamBuilder withStatus(List<Integer> statusIds, boolean orQuery) {

@@ -88,39 +88,19 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T voteAverageGte(double voteAverageGte) {
-        if (voteAverageGte < 0) {
-            throw new IllegalArgumentException("Vote average must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_AVERAGE_GTE, String.valueOf(voteAverageGte));
-        return me();
+        return putNonNegative(PARAM_VOTE_AVERAGE_GTE, voteAverageGte, "Vote average must be >= 0");
     }
 
     public T voteAverageLte(double voteAverageLte) {
-        if (voteAverageLte < 0) {
-            throw new IllegalArgumentException("Vote average must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_AVERAGE_LTE, String.valueOf(voteAverageLte));
-        return me();
+        return putNonNegative(PARAM_VOTE_AVERAGE_LTE, voteAverageLte, "Vote average must be >= 0");
     }
 
     public T voteCountGte(double voteCountGte) {
-        if (voteCountGte < 0) {
-            throw new IllegalArgumentException("Vote count must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_COUNT_GTE, String.valueOf(voteCountGte));
-        return me();
+        return putNonNegative(PARAM_VOTE_COUNT_GTE, voteCountGte, "Vote count must be >= 0");
     }
 
     public T voteCountLte(double voteCountLte) {
-        if (voteCountLte < 0) {
-            throw new IllegalArgumentException("Vote count must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_COUNT_LTE, String.valueOf(voteCountLte));
-        return me();
+        return putNonNegative(PARAM_VOTE_COUNT_LTE, voteCountLte, "Vote count must be >= 0");
     }
 
     public T withWatchMonetizationTypes(List<String> withWatchMonetizationTypes, boolean orQuery) {
@@ -222,21 +202,11 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withRuntimeGte(int runtimeGte) {
-        if (runtimeGte < 0) {
-            throw new IllegalArgumentException("Runtime must be >= 0");
-        }
-
-        params.put(PARAM_WITH_RUNTIME_GTE, String.valueOf(runtimeGte));
-        return me();
+        return putNonNegative(PARAM_WITH_RUNTIME_GTE, runtimeGte, "Runtime must be >= 0");
     }
 
     public T withRuntimeLte(int runtimeLte) {
-        if (runtimeLte < 0) {
-            throw new IllegalArgumentException("Runtime must be >= 0");
-        }
-
-        params.put(PARAM_WITH_RUNTIME_LTE, String.valueOf(runtimeLte));
-        return me();
+        return putNonNegative(PARAM_WITH_RUNTIME_LTE, runtimeLte, "Runtime must be >= 0");
     }
 
     public T withWatchProviders(List<Integer> watchProviderIds, boolean orQuery) {
@@ -246,6 +216,15 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
 
         String query = watchProviderIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
         params.put(PARAM_WITH_WATCH_PROVIDERS, query);
+        return me();
+    }
+
+    final T putNonNegative(String key, Number value, String errorMessage) {
+        if (value.doubleValue() < 0) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+
+        params.put(key, value.toString());
         return me();
     }
 }
