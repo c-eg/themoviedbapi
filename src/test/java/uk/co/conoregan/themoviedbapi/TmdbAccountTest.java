@@ -51,11 +51,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testAddFavourite() throws TmdbException, IOException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
         requests.expect(RequestType.POST, "/3/account/1234/favorite?session_id=testSessionId",
-            Map.of("media_type", "movie", "media_id", 1234, "favorite", true), "account/add_favourite.json");
+            Map.of("media_type", "movie", "media_id", 5678, "favorite", true), "account/add_favourite.json");
 
         ResponseStatus responseStatus = getApiToTest().addFavorite(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
@@ -70,11 +70,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testRemoveFavorite() throws TmdbException, IOException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
         requests.expect(RequestType.POST, "/3/account/1234/favorite?session_id=testSessionId",
-            Map.of("media_type", "movie", "media_id", 1234, "favorite", false), "account/add_favourite.json");
+            Map.of("media_type", "movie", "media_id", 5678, "favorite", false), "account/add_favourite.json");
 
         ResponseStatus responseStatus = getApiToTest().removeFavorite(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
@@ -89,11 +89,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testAddToWatchList() throws IOException, TmdbException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
         requests.expect(RequestType.POST, "/3/account/1234/watchlist?session_id=testSessionId",
-            Map.of("media_type", "movie", "media_id", 1234, "watchlist", true), "account/add_to_watchlist.json");
+            Map.of("media_type", "movie", "media_id", 5678, "watchlist", true), "account/add_to_watchlist.json");
 
         ResponseStatus responseStatus = getApiToTest().addToWatchList(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
@@ -108,11 +108,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testRemoveFromWatchList() throws IOException, TmdbException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
         requests.expect(RequestType.POST, "/3/account/1234/watchlist?session_id=testSessionId",
-            Map.of("media_type", "movie", "media_id", 1234, "watchlist", false), "account/add_to_watchlist.json");
+            Map.of("media_type", "movie", "media_id", 5678, "watchlist", false), "account/add_to_watchlist.json");
 
         ResponseStatus responseStatus = getApiToTest().removeFromWatchList(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
