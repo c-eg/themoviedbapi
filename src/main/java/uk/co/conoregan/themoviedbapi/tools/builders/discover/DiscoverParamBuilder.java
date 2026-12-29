@@ -104,13 +104,7 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withWatchMonetizationTypes(List<String> withWatchMonetizationTypes, boolean orQuery) {
-        if (withWatchMonetizationTypes == null || withWatchMonetizationTypes.isEmpty()) {
-            throw new IllegalArgumentException("Watch monetization types must be set");
-        }
-
-        String query = String.join(orQuery ? "|" : ",", withWatchMonetizationTypes);
-        params.put(PARAM_WATCH_MONETIZATION_TYPES, query);
-        return me();
+        return putStrings(PARAM_WATCH_MONETIZATION_TYPES, withWatchMonetizationTypes, orQuery, "Watch monetization types");
     }
 
     public T watchRegion(String watchRegion) {
@@ -123,73 +117,31 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withoutCompanies(List<Integer> companies) {
-        if (companies == null || companies.isEmpty()) {
-            throw new IllegalArgumentException("Without companies must be set");
-        }
-
-        String query = companies.stream().map(Object::toString).collect(Collectors.joining(","));
-        params.put(PARAM_WITHOUT_COMPANIES, query);
-        return me();
+        return putIds(PARAM_WITHOUT_COMPANIES, companies, false, "Without companies");
     }
 
     public T withoutGenres(List<Integer> genres) {
-        if (genres == null || genres.isEmpty()) {
-            throw new IllegalArgumentException("Without genres must be set");
-        }
-
-        String query = genres.stream().map(Object::toString).collect(Collectors.joining(","));
-        params.put(PARAM_WITHOUT_GENRES, query);
-        return me();
+        return putIds(PARAM_WITHOUT_GENRES, genres, false, "Without genres");
     }
 
     public T withoutKeywords(List<String> keywords) {
-        if (keywords == null || keywords.isEmpty()) {
-            throw new IllegalArgumentException("Without keywords must be set");
-        }
-
-        String query = String.join(",", keywords);
-        params.put(PARAM_WITHOUT_KEYWORDS, query);
-        return me();
+        return putStrings(PARAM_WITHOUT_KEYWORDS, keywords, false, "Without keywords");
     }
 
     public T withoutWatchProviders(List<Integer> watchProviders) {
-        if (watchProviders == null || watchProviders.isEmpty()) {
-            throw new IllegalArgumentException("Without watch providers must be set");
-        }
-
-        String query = watchProviders.stream().map(Object::toString).collect(Collectors.joining(","));
-        params.put(PARAM_WITHOUT_WATCH_PROVIDERS, query);
-        return me();
+        return putIds(PARAM_WITHOUT_WATCH_PROVIDERS, watchProviders, false, "Without watch providers");
     }
 
     public T withCompanies(List<Integer> companyIds, boolean orQuery) {
-        if (companyIds == null || companyIds.isEmpty()) {
-            throw new IllegalArgumentException("With companies must be set");
-        }
-
-        String query = companyIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_COMPANIES, query);
-        return me();
+        return putIds(PARAM_WITH_COMPANIES, companyIds, orQuery, "With companies");
     }
 
     public T withGenres(List<Integer> genreIds, boolean orQuery) {
-        if (genreIds == null || genreIds.isEmpty()) {
-            throw new IllegalArgumentException("With genres must be set");
-        }
-
-        String query = genreIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_GENRES, query);
-        return me();
+        return putIds(PARAM_WITH_GENRES, genreIds, orQuery, "With genres");
     }
 
     public T withKeywords(List<Integer> keywordIds, boolean orQuery) {
-        if (keywordIds == null || keywordIds.isEmpty()) {
-            throw new IllegalArgumentException("With keywords must be set");
-        }
-
-        String query = keywordIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_KEYWORDS, query);
-        return me();
+        return putIds(PARAM_WITH_KEYWORDS, keywordIds, orQuery, "With keywords");
     }
 
     public T withOriginCountry(String originCountry) {
@@ -210,13 +162,7 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withWatchProviders(List<Integer> watchProviderIds, boolean orQuery) {
-        if (watchProviderIds == null || watchProviderIds.isEmpty()) {
-            throw new IllegalArgumentException("With watch providers must be set");
-        }
-
-        String query = watchProviderIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_WATCH_PROVIDERS, query);
-        return me();
+        return putIds(PARAM_WITH_WATCH_PROVIDERS, watchProviderIds, orQuery, "With watch providers");
     }
 
     final T putNonNegative(String key, Number value, String errorMessage) {
@@ -226,5 +172,28 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
 
         params.put(key, value.toString());
         return me();
+    }
+
+    final T putIds(String key, List<Integer> ids, boolean orQuery, String label) {
+        requireNonEmpty(ids, label);
+        String query = ids.stream().map(Object::toString).collect(Collectors.joining(delimiter(orQuery)));
+        params.put(key, query);
+        return me();
+    }
+
+    private T putStrings(String key, List<String> values, boolean orQuery, String label) {
+        requireNonEmpty(values, label);
+        params.put(key, String.join(delimiter(orQuery), values));
+        return me();
+    }
+
+    private static void requireNonEmpty(List<?> values, String label) {
+        if (values == null || values.isEmpty()) {
+            throw new IllegalArgumentException(label + " must be set");
+        }
+    }
+
+    private static String delimiter(boolean orQuery) {
+        return orQuery ? "|" : ",";
     }
 }

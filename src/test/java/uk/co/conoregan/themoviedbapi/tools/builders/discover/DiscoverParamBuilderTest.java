@@ -1,9 +1,13 @@
 package uk.co.conoregan.themoviedbapi.tools.builders.discover;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -48,6 +52,61 @@ class DiscoverParamBuilderTest {
             "with_runtime.gte", "0", "with_runtime.lte", "0",
             "with_networks", "0", "page", "1"
         ), builder.getParameterMap());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "true,  '7|3', '20|5', '9|8', 'rent|buy'",
+        "false, '7,3', '20,5', '9,8', 'rent,buy'"
+    })
+    void sharedListsRespectTheRequestedOperator(boolean orQuery, String companies, String keywords, String providers, String types) {
+        DiscoverMovieParamBuilder builder = new DiscoverMovieParamBuilder()
+            .withCompanies(List.of(7, 3), orQuery)
+            .withKeywords(List.of(20, 5), orQuery)
+            .withWatchProviders(List.of(9, 8), orQuery)
+            .withWatchMonetizationTypes(List.of("rent", "buy"), orQuery);
+
+        assertEquals(Map.of(
+            "with_companies", companies, "with_keywords", keywords,
+            "with_watch_providers", providers, "with_watch_monetization_types", types
+        ), builder.getParameterMap());
+    }
+
+    @Test
+    void exclusionsUseCommasEvenAlongsideOrFilters() {
+        DiscoverTvParamBuilder builder = new DiscoverTvParamBuilder()
+            .withGenres(List.of(12, 28), true)
+            .withoutGenres(List.of(14, 53))
+            .withoutCompanies(List.of(13, 11))
+            .withoutKeywords(List.of("space travel", "aliens"))
+            .withoutWatchProviders(List.of(8, 9));
+
+        assertEquals(Map.of(
+            "with_genres", "12|28", "without_genres", "14,53", "without_companies", "13,11",
+            "without_keywords", "space travel,aliens", "without_watch_providers", "8,9"
+        ), builder.getParameterMap());
+    }
+
+    @Test
+    void missingListsReportWhichFilterIsInvalid() {
+        DiscoverMovieParamBuilder movie = new DiscoverMovieParamBuilder();
+        DiscoverTvParamBuilder tv = new DiscoverTvParamBuilder();
+
+        assertInvalid("With genres must be set", () -> movie.withGenres(null, true));
+        assertInvalid("Cast must be set", () -> movie.withCast(List.of(), false));
+        assertInvalid("crewIds must be set", () -> movie.withCrew(null, true));
+        assertInvalid("statusIds must be set", () -> tv.withStatus(List.of(), true));
+        assertInvalid("Without keywords must be set", () -> tv.withoutKeywords(null));
+        assertInvalid("Watch monetization types must be set", () -> tv.withWatchMonetizationTypes(List.of(), false));
+    }
+
+    @Test
+    void nullElementsAreRejectedForIdsAndRenderedAsTextForStrings() {
+        DiscoverMovieParamBuilder builder = new DiscoverMovieParamBuilder()
+            .withWatchMonetizationTypes(Arrays.asList("rent", null), true);
+
+        assertThrows(NullPointerException.class, () -> builder.withGenres(Arrays.asList(12, null), false));
+        assertEquals(Map.of("with_watch_monetization_types", "rent|null"), builder.getParameterMap());
     }
 
     private static void assertInvalid(String message, Executable filter) {

@@ -1,7 +1,6 @@
 package uk.co.conoregan.themoviedbapi.tools.builders.discover;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import uk.co.conoregan.themoviedbapi.tools.sortby.DiscoverTvSortBy;
@@ -98,22 +97,10 @@ public class DiscoverTvParamBuilder extends DiscoverParamBuilder<DiscoverTvParam
     }
 
     public DiscoverTvParamBuilder withStatus(List<Integer> statusIds, boolean orQuery) {
-        if (statusIds == null || statusIds.isEmpty()) {
-            throw new IllegalArgumentException("statusIds must be set");
-        }
-
-        String query = statusIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        getParams().put(PARAM_WITH_STATUS, query);
-        return me();
+        return putIds(PARAM_WITH_STATUS, statusIds, orQuery, "statusIds");
     }
 
     public DiscoverTvParamBuilder withType(List<Integer> typeIds, boolean orQuery) {
-        if (typeIds == null || typeIds.isEmpty()) {
-            throw new IllegalArgumentException("typeIds must be set");
-        }
-
-        String query = typeIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        getParams().put(PARAM_WITH_TYPE, query);
-        return me();
+        return putIds(PARAM_WITH_TYPE, typeIds, orQuery, "typeIds");
     }
 }
