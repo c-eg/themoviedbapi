@@ -1,7 +1,6 @@
 package uk.co.conoregan.themoviedbapi.tools.builders.discover;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import uk.co.conoregan.themoviedbapi.tools.sortby.DiscoverMovieSortBy;
@@ -130,41 +129,25 @@ public class DiscoverMovieParamBuilder extends DiscoverParamBuilder<DiscoverMovi
     }
 
     public DiscoverMovieParamBuilder withCast(List<Integer> castIds, boolean orQuery) {
-        if (castIds == null || castIds.isEmpty()) {
-            throw new IllegalArgumentException("Cast must be set");
-        }
-
-        String query = castIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
+        String query = joinIds(castIds, orQuery, "Cast");
         getParams().put(PARAM_WITH_CAST, query);
         return me();
     }
 
     public DiscoverMovieParamBuilder withCrew(List<Integer> crewIds, boolean orQuery) {
-        if (crewIds == null || crewIds.isEmpty()) {
-            throw new IllegalArgumentException("crewIds must be set");
-        }
-
-        String query = crewIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
+        String query = joinIds(crewIds, orQuery, "crewIds");
         getParams().put(PARAM_WITH_CREW, query);
         return me();
     }
 
     public DiscoverMovieParamBuilder withPeople(List<Integer> peopleIds, boolean orQuery) {
-        if (peopleIds == null || peopleIds.isEmpty()) {
-            throw new IllegalArgumentException("peopleIds must be set");
-        }
-
-        String query = peopleIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
+        String query = joinIds(peopleIds, orQuery, "peopleIds");
         getParams().put(PARAM_WITH_PEOPLE, query);
         return me();
     }
 
     public DiscoverMovieParamBuilder withReleaseType(List<Integer> releaseTypeIds, boolean orQuery) {
-        if (releaseTypeIds == null || releaseTypeIds.isEmpty()) {
-            throw new IllegalArgumentException("releaseTypeIds must be set");
-        }
-
-        String query = releaseTypeIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
+        String query = joinIds(releaseTypeIds, orQuery, "releaseTypeIds");
         getParams().put(PARAM_WITH_RELEASE_TYPE, query);
         return me();
     }

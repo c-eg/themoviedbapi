@@ -40,6 +40,11 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     private static final String PARAM_WITH_RUNTIME_GTE = "with_runtime.gte";
     private static final String PARAM_WITH_RUNTIME_LTE = "with_runtime.lte";
     private static final String PARAM_WITH_WATCH_PROVIDERS = "with_watch_providers";
+
+    private static final String NEGATIVE_VOTE_AVERAGE = "Vote average must be >= 0";
+    private static final String NEGATIVE_VOTE_COUNT = "Vote count must be >= 0";
+    private static final String NEGATIVE_RUNTIME = "Runtime must be >= 0";
+
     @Getter(AccessLevel.PROTECTED)
     private final Map<String, String> params = new HashMap<>();
 
@@ -88,48 +93,27 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T voteAverageGte(double voteAverageGte) {
-        if (voteAverageGte < 0) {
-            throw new IllegalArgumentException("Vote average must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_AVERAGE_GTE, String.valueOf(voteAverageGte));
+        params.put(PARAM_VOTE_AVERAGE_GTE, nonNegative(voteAverageGte, NEGATIVE_VOTE_AVERAGE));
         return me();
     }
 
     public T voteAverageLte(double voteAverageLte) {
-        if (voteAverageLte < 0) {
-            throw new IllegalArgumentException("Vote average must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_AVERAGE_LTE, String.valueOf(voteAverageLte));
+        params.put(PARAM_VOTE_AVERAGE_LTE, nonNegative(voteAverageLte, NEGATIVE_VOTE_AVERAGE));
         return me();
     }
 
     public T voteCountGte(double voteCountGte) {
-        if (voteCountGte < 0) {
-            throw new IllegalArgumentException("Vote count must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_COUNT_GTE, String.valueOf(voteCountGte));
+        params.put(PARAM_VOTE_COUNT_GTE, nonNegative(voteCountGte, NEGATIVE_VOTE_COUNT));
         return me();
     }
 
     public T voteCountLte(double voteCountLte) {
-        if (voteCountLte < 0) {
-            throw new IllegalArgumentException("Vote count must be >= 0");
-        }
-
-        params.put(PARAM_VOTE_COUNT_LTE, String.valueOf(voteCountLte));
+        params.put(PARAM_VOTE_COUNT_LTE, nonNegative(voteCountLte, NEGATIVE_VOTE_COUNT));
         return me();
     }
 
     public T withWatchMonetizationTypes(List<String> withWatchMonetizationTypes, boolean orQuery) {
-        if (withWatchMonetizationTypes == null || withWatchMonetizationTypes.isEmpty()) {
-            throw new IllegalArgumentException("Watch monetization types must be set");
-        }
-
-        String query = String.join(orQuery ? "|" : ",", withWatchMonetizationTypes);
-        params.put(PARAM_WATCH_MONETIZATION_TYPES, query);
+        params.put(PARAM_WATCH_MONETIZATION_TYPES, joinStrings(withWatchMonetizationTypes, orQuery, "Watch monetization types"));
         return me();
     }
 
@@ -143,72 +127,37 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withoutCompanies(List<Integer> companies) {
-        if (companies == null || companies.isEmpty()) {
-            throw new IllegalArgumentException("Without companies must be set");
-        }
-
-        String query = companies.stream().map(Object::toString).collect(Collectors.joining(","));
-        params.put(PARAM_WITHOUT_COMPANIES, query);
+        params.put(PARAM_WITHOUT_COMPANIES, joinIds(companies, false, "Without companies"));
         return me();
     }
 
     public T withoutGenres(List<Integer> genres) {
-        if (genres == null || genres.isEmpty()) {
-            throw new IllegalArgumentException("Without genres must be set");
-        }
-
-        String query = genres.stream().map(Object::toString).collect(Collectors.joining(","));
-        params.put(PARAM_WITHOUT_GENRES, query);
+        params.put(PARAM_WITHOUT_GENRES, joinIds(genres, false, "Without genres"));
         return me();
     }
 
     public T withoutKeywords(List<String> keywords) {
-        if (keywords == null || keywords.isEmpty()) {
-            throw new IllegalArgumentException("Without keywords must be set");
-        }
-
-        String query = String.join(",", keywords);
-        params.put(PARAM_WITHOUT_KEYWORDS, query);
+        params.put(PARAM_WITHOUT_KEYWORDS, joinStrings(keywords, false, "Without keywords"));
         return me();
     }
 
     public T withoutWatchProviders(List<Integer> watchProviders) {
-        if (watchProviders == null || watchProviders.isEmpty()) {
-            throw new IllegalArgumentException("Without watch providers must be set");
-        }
-
-        String query = watchProviders.stream().map(Object::toString).collect(Collectors.joining(","));
-        params.put(PARAM_WITHOUT_WATCH_PROVIDERS, query);
+        params.put(PARAM_WITHOUT_WATCH_PROVIDERS, joinIds(watchProviders, false, "Without watch providers"));
         return me();
     }
 
     public T withCompanies(List<Integer> companyIds, boolean orQuery) {
-        if (companyIds == null || companyIds.isEmpty()) {
-            throw new IllegalArgumentException("With companies must be set");
-        }
-
-        String query = companyIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_COMPANIES, query);
+        params.put(PARAM_WITH_COMPANIES, joinIds(companyIds, orQuery, "With companies"));
         return me();
     }
 
     public T withGenres(List<Integer> genreIds, boolean orQuery) {
-        if (genreIds == null || genreIds.isEmpty()) {
-            throw new IllegalArgumentException("With genres must be set");
-        }
-
-        String query = genreIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_GENRES, query);
+        params.put(PARAM_WITH_GENRES, joinIds(genreIds, orQuery, "With genres"));
         return me();
     }
 
     public T withKeywords(List<Integer> keywordIds, boolean orQuery) {
-        if (keywordIds == null || keywordIds.isEmpty()) {
-            throw new IllegalArgumentException("With keywords must be set");
-        }
-
-        String query = keywordIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_KEYWORDS, query);
+        params.put(PARAM_WITH_KEYWORDS, joinIds(keywordIds, orQuery, "With keywords"));
         return me();
     }
 
@@ -222,30 +171,45 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withRuntimeGte(int runtimeGte) {
-        if (runtimeGte < 0) {
-            throw new IllegalArgumentException("Runtime must be >= 0");
-        }
-
-        params.put(PARAM_WITH_RUNTIME_GTE, String.valueOf(runtimeGte));
+        params.put(PARAM_WITH_RUNTIME_GTE, nonNegative(runtimeGte, NEGATIVE_RUNTIME));
         return me();
     }
 
     public T withRuntimeLte(int runtimeLte) {
-        if (runtimeLte < 0) {
-            throw new IllegalArgumentException("Runtime must be >= 0");
-        }
-
-        params.put(PARAM_WITH_RUNTIME_LTE, String.valueOf(runtimeLte));
+        params.put(PARAM_WITH_RUNTIME_LTE, nonNegative(runtimeLte, NEGATIVE_RUNTIME));
         return me();
     }
 
     public T withWatchProviders(List<Integer> watchProviderIds, boolean orQuery) {
-        if (watchProviderIds == null || watchProviderIds.isEmpty()) {
-            throw new IllegalArgumentException("With watch providers must be set");
+        params.put(PARAM_WITH_WATCH_PROVIDERS, joinIds(watchProviderIds, orQuery, "With watch providers"));
+        return me();
+    }
+
+    static String nonNegative(Number value, String errorMessage) {
+        if (value.doubleValue() < 0) {
+            throw new IllegalArgumentException(errorMessage);
         }
 
-        String query = watchProviderIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
-        params.put(PARAM_WITH_WATCH_PROVIDERS, query);
-        return me();
+        return value.toString();
+    }
+
+    static String joinIds(List<Integer> ids, boolean orQuery, String label) {
+        requireNonEmpty(ids, label);
+        return ids.stream().map(Object::toString).collect(Collectors.joining(delimiter(orQuery)));
+    }
+
+    private static String joinStrings(List<String> values, boolean orQuery, String label) {
+        requireNonEmpty(values, label);
+        return String.join(delimiter(orQuery), values);
+    }
+
+    private static void requireNonEmpty(List<?> values, String label) {
+        if (values == null || values.isEmpty()) {
+            throw new IllegalArgumentException(label + " must be set");
+        }
+    }
+
+    private static String delimiter(boolean orQuery) {
+        return orQuery ? "|" : ",";
     }
 }

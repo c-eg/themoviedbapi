@@ -1,7 +1,6 @@
 package uk.co.conoregan.themoviedbapi.tools.builders.discover;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import uk.co.conoregan.themoviedbapi.tools.sortby.DiscoverTvSortBy;
@@ -94,30 +93,19 @@ public class DiscoverTvParamBuilder extends DiscoverParamBuilder<DiscoverTvParam
     }
 
     public DiscoverTvParamBuilder withNetworks(int withNetworks) {
-        if (withNetworks < 0) {
-            throw new IllegalArgumentException("withNetworks must be be >= 0");
-        }
-
-        getParams().put(PARAM_WITH_NETWORKS, String.valueOf(withNetworks));
+        String value = nonNegative(withNetworks, "withNetworks must be be >= 0");
+        getParams().put(PARAM_WITH_NETWORKS, value);
         return me();
     }
 
     public DiscoverTvParamBuilder withStatus(List<Integer> statusIds, boolean orQuery) {
-        if (statusIds == null || statusIds.isEmpty()) {
-            throw new IllegalArgumentException("statusIds must be set");
-        }
-
-        String query = statusIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
+        String query = joinIds(statusIds, orQuery, "statusIds");
         getParams().put(PARAM_WITH_STATUS, query);
         return me();
     }
 
     public DiscoverTvParamBuilder withType(List<Integer> typeIds, boolean orQuery) {
-        if (typeIds == null || typeIds.isEmpty()) {
-            throw new IllegalArgumentException("typeIds must be set");
-        }
-
-        String query = typeIds.stream().map(Object::toString).collect(Collectors.joining(orQuery ? "|" : ","));
+        String query = joinIds(typeIds, orQuery, "typeIds");
         getParams().put(PARAM_WITH_TYPE, query);
         return me();
     }
