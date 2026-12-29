@@ -72,9 +72,26 @@ class AbstractJsonMappingValidatorTest {
     }
 
     @Test
+    void literalJsonKeyCannotMatchAnExpectedNestedField() throws IOException {
+        CertificationResults results = OBJECT_MAPPER.readValue("""
+            {
+                "certifications": {"AU": [{"extra": true}]},
+                "certifications[AU][0].extra": true
+            }
+            """, CertificationResults.class);
+        ValidatorConfig config = ValidatorConfig.builder()
+            .expectedUnknownFields(Set.of("$.certifications[AU][0].extra"))
+            .build();
+
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(results, config));
+        assertTrue(failure.getMessage().contains("$[\"certifications[AU][0].extra\"]"), failure::getMessage);
+    }
+
+    @Test
     void expectedUnknownFieldOnlyAppliesToTheSpecifiedMapEntryAndIndex() throws IOException {
         JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/certifications/movie.json"));
         ((ObjectNode) response.at("/certifications/AU/1")).put("extra", true);
+        ((ObjectNode) response.at("/certifications/AU/2")).put("extra", true);
         ((ObjectNode) response.at("/certifications/GB/1")).put("extra", true);
         CertificationResults results = OBJECT_MAPPER.treeToValue(response, CertificationResults.class);
         ValidatorConfig config = ValidatorConfig.builder()
@@ -82,6 +99,7 @@ class AbstractJsonMappingValidatorTest {
             .build();
 
         AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(results, config));
+        assertTrue(failure.getMessage().contains("certifications[AU][2].extra"), failure::getMessage);
         assertTrue(failure.getMessage().contains("certifications[GB][1].extra"), failure::getMessage);
         assertFalse(failure.getMessage().contains("certifications[AU][1].extra"), failure::getMessage);
     }

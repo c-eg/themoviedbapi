@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.regex.Pattern;
 
+import com.fasterxml.jackson.databind.node.TextNode;
 import uk.co.conoregan.themoviedbapi.model.core.AbstractJsonMapping;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Validates an {@link AbstractJsonMapping} object's fields.
  */
 public class AbstractJsonMappingValidator {
+    private static final Pattern SIMPLE_KEY = Pattern.compile("[a-zA-Z_][a-zA-Z0-9_-]*");
+
     private final List<String> nullFields = new ArrayList<>();
     private final List<String> emptyCollections = new ArrayList<>();
     private final List<String> nullContainingCollection = new ArrayList<>();
@@ -127,7 +131,7 @@ public class AbstractJsonMappingValidator {
     private void collectUnknownFields(String path, Object value) {
         if (value instanceof AbstractJsonMapping mapping) {
             for (String name : mapping.getNewItems().keySet()) {
-                unknownFields.add(path + "." + name);
+                unknownFields.add(path + keySegment(name, false));
             }
             visitFields(mapping, path, this::collectUnknownFields);
         }
@@ -139,8 +143,16 @@ public class AbstractJsonMappingValidator {
             }
         }
         else if (value instanceof Map<?, ?> map) {
-            map.forEach((key, item) -> collectUnknownFields(path + "[" + key + "]", item));
+            map.forEach((key, item) -> collectUnknownFields(path + keySegment(String.valueOf(key), true), item));
         }
+    }
+
+    // Quote literal keys that could otherwise be mistaken for nested fields or indexes.
+    private static String keySegment(String key, boolean mapKey) {
+        if (!SIMPLE_KEY.matcher(key).matches()) {
+            return "[" + TextNode.valueOf(key) + "]";
+        }
+        return mapKey ? "[" + key + "]" : "." + key;
     }
 
     // Fixtures describe the first item in each collection. Later items can legitimately omit optional data.
