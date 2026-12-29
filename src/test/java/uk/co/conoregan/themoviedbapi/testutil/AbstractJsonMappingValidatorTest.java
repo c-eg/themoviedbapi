@@ -48,6 +48,12 @@ class AbstractJsonMappingValidatorTest {
         assertTrue(failure.getMessage().contains("$[1].unexpected_country"), failure::getMessage);
     }
 
+    @Test
+    void rejectsAnEmptyListReturnedDirectly() {
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(List.of()));
+        assertTrue(failure.getMessage().contains("Empty collections"), failure::getMessage);
+    }
+
     @ParameterizedTest
     @CsvSource({
         "poster_path, results.posterPath",
@@ -91,6 +97,18 @@ class AbstractJsonMappingValidatorTest {
 
         AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(results, config));
         assertTrue(failure.getMessage().contains("$[\"certifications[AU][0].extra\"]"), failure::getMessage);
+    }
+
+    @Test
+    void reportsExpectedUnknownFieldsThatAreNoLongerPresent() throws IOException {
+        String response = TestUtils.readTestFile("api_responses/certifications/movie.json");
+        CertificationResults results = OBJECT_MAPPER.readValue(response, CertificationResults.class);
+        ValidatorConfig config = ValidatorConfig.builder()
+            .expectedUnknownFields(Set.of("$.certifications[AU][1].extra"))
+            .build();
+
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(results, config));
+        assertTrue(failure.getMessage().contains("$.certifications[AU][1].extra"), failure::getMessage);
     }
 
     @Test
