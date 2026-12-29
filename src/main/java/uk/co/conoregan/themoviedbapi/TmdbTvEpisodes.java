@@ -200,7 +200,7 @@ public class TmdbTvEpisodes {
      */
     public ResponseStatus addRating(int seriesId, int seasonNumber, int episodeNumber, String guestSessionId, String sessionId,
                                     double rating) throws TmdbException {
-        return RatingRequests.add(tmdbApiClient, ratingUrl(seriesId, seasonNumber, episodeNumber), guestSessionId, sessionId, rating);
+        return new RatingRequests(tmdbApiClient, guestSessionId, sessionId).add(ratingUrl(seriesId, seasonNumber, episodeNumber), rating);
     }
 
     /**
@@ -219,7 +219,7 @@ public class TmdbTvEpisodes {
      */
     public ResponseStatus deleteRating(int seriesId, int seasonNumber, int episodeNumber, String guestSessionId, String sessionId)
         throws TmdbException {
-        return RatingRequests.delete(tmdbApiClient, ratingUrl(seriesId, seasonNumber, episodeNumber), guestSessionId, sessionId);
+        return new RatingRequests(tmdbApiClient, guestSessionId, sessionId).delete(ratingUrl(seriesId, seasonNumber, episodeNumber));
     }
 
     private ApiUrl ratingUrl(int seriesId, int seasonNumber, int episodeNumber) {

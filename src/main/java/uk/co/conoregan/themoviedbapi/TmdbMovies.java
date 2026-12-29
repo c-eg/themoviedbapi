@@ -313,7 +313,7 @@ public class TmdbMovies {
      * @throws TmdbException If there was an error making the request or mapping the response.
      */
     public ResponseStatus addRating(int movieId, String guestSessionId, String sessionId, double rating) throws TmdbException {
-        return RatingRequests.add(tmdbApiClient, ratingUrl(movieId), guestSessionId, sessionId, rating);
+        return new RatingRequests(tmdbApiClient, guestSessionId, sessionId).add(ratingUrl(movieId), rating);
     }
 
     /**
@@ -329,7 +329,7 @@ public class TmdbMovies {
      * @throws TmdbException If there was an error making the request or mapping the response.
      */
     public ResponseStatus deleteRating(int movieId, String guestSessionId, String sessionId) throws TmdbException {
-        return RatingRequests.delete(tmdbApiClient, ratingUrl(movieId), guestSessionId, sessionId);
+        return new RatingRequests(tmdbApiClient, guestSessionId, sessionId).delete(ratingUrl(movieId));
     }
 
     private ApiUrl ratingUrl(int movieId) {

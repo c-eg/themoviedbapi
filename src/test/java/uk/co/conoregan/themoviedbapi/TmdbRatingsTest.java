@@ -1,7 +1,10 @@
 package uk.co.conoregan.themoviedbapi;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
@@ -24,33 +27,32 @@ class TmdbRatingsTest {
     private final TmdbRequestExecutor executor = mock(TmdbRequestExecutor.class);
     private final TmdbApi api = new TmdbApi(executor);
 
+    private static Stream<Arguments> sessions() {
+        return Stream.of(
+            Arguments.of("guest-1", null, "?guest_session_id=guest-1"),
+            Arguments.of(null, "member-2", "?session_id=member-2"),
+            Arguments.of("guest-1", "member-2", "?session_id=member-2&guest_session_id=guest-1"),
+            Arguments.of(null, null, "")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("sessions")
+    void testAddRating(String guestSessionId, String sessionId, String query) throws TmdbException {
+        verifyAddRating(guestSessionId, sessionId, query, 7.5);
+    }
+
     /**
      * Zero is accepted by all three APIs despite the exclusive lower bound in their Javadoc.
      */
     @ParameterizedTest
-    @CsvSource({
-        "guest-1,         , ?guest_session_id=guest-1, 7.5",
-        "       , member-2, ?session_id=member-2, 10",
-        "guest-1, member-2, ?session_id=member-2&guest_session_id=guest-1, 2.1",
-        "       ,         , '', 0"
-    })
-    void testAddRating(String guestSessionId, String sessionId, String query, double rating) throws TmdbException {
-        when(executor.execute(any())).thenReturn(new TmdbResponse(200, "{\"status_code\":1}"));
-
-        api.getMovies().addRating(123, guestSessionId, sessionId, rating);
-        api.getTvSeries().addRating(456, guestSessionId, sessionId, rating);
-        api.getTvEpisodes().addRating(789, 2, 3, guestSessionId, sessionId, rating);
-
-        verifyRatingRequests(query, RequestType.POST, "{\"value\":" + rating + "}");
+    @ValueSource(doubles = {0, 10})
+    void testRatingBoundariesAccepted(double rating) throws TmdbException {
+        verifyAddRating(null, null, "", rating);
     }
 
     @ParameterizedTest
-    @CsvSource({
-        "guest-1,         , ?guest_session_id=guest-1",
-        "       , member-2, ?session_id=member-2",
-        "guest-1, member-2, ?session_id=member-2&guest_session_id=guest-1",
-        "       ,         , ''"
-    })
+    @MethodSource("sessions")
     void testDeleteRating(String guestSessionId, String sessionId, String query) throws TmdbException {
         when(executor.execute(any())).thenReturn(new TmdbResponse(200, "{\"status_code\":13}"));
 
@@ -68,6 +70,16 @@ class TmdbRatingsTest {
         assertThrows(IllegalArgumentException.class, () -> api.getTvSeries().addRating(456, null, null, rating));
         assertThrows(IllegalArgumentException.class, () -> api.getTvEpisodes().addRating(789, 2, 3, null, null, rating));
         verifyNoInteractions(executor);
+    }
+
+    private void verifyAddRating(String guestSessionId, String sessionId, String query, double rating) throws TmdbException {
+        when(executor.execute(any())).thenReturn(new TmdbResponse(200, "{\"status_code\":1}"));
+
+        api.getMovies().addRating(123, guestSessionId, sessionId, rating);
+        api.getTvSeries().addRating(456, guestSessionId, sessionId, rating);
+        api.getTvEpisodes().addRating(789, 2, 3, guestSessionId, sessionId, rating);
+
+        verifyRatingRequests(query, RequestType.POST, "{\"value\":" + rating + "}");
     }
 
     private void verifyRatingRequests(String query, RequestType type, String body) throws TmdbException {

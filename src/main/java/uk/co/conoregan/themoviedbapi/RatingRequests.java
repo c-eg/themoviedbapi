@@ -13,27 +13,33 @@ import uk.co.conoregan.themoviedbapi.util.JsonUtil;
  * Sends ratings to the URL supplied by the movie, TV series or TV episode API.
  */
 final class RatingRequests {
-    private RatingRequests() {
+    private final TmdbApiClient client;
+    private final String guestSessionId;
+    private final String sessionId;
+
+    RatingRequests(TmdbApiClient client, String guestSessionId, String sessionId) {
+        this.client = client;
+        this.guestSessionId = guestSessionId;
+        this.sessionId = sessionId;
     }
 
-    static ResponseStatus add(TmdbApiClient client, ApiUrl url, String guestSessionId, String sessionId, double rating)
-        throws TmdbException {
+    ResponseStatus add(ApiUrl url, double rating) throws TmdbException {
         if (rating < 0 || rating > 10) {
             throw new IllegalArgumentException("Rating must be: 0 < rating <= 10");
         }
 
-        ApiUrl ratingUrl = withSession(url, guestSessionId, sessionId);
+        addSessionParams(url);
         String body = JsonUtil.toJson(Map.of("value", rating));
-        return client.request(ratingUrl, body, RequestType.POST, ResponseStatus.class);
+        return client.request(url, body, RequestType.POST, ResponseStatus.class);
     }
 
-    static ResponseStatus delete(TmdbApiClient client, ApiUrl url, String guestSessionId, String sessionId) throws TmdbException {
-        ApiUrl ratingUrl = withSession(url, guestSessionId, sessionId);
-        return client.request(ratingUrl, null, RequestType.DELETE, ResponseStatus.class);
+    ResponseStatus delete(ApiUrl url) throws TmdbException {
+        addSessionParams(url);
+        return client.request(url, null, RequestType.DELETE, ResponseStatus.class);
     }
 
-    private static ApiUrl withSession(ApiUrl url, String guestSessionId, String sessionId) {
-        return url.addQueryParam("session_id", sessionId)
+    private void addSessionParams(ApiUrl url) {
+        url.addQueryParam("session_id", sessionId)
             .addQueryParam("guest_session_id", guestSessionId);
     }
 }

@@ -356,7 +356,7 @@ public class TmdbTvSeries {
      * @throws TmdbException If there was an error making the request or mapping the response.
      */
     public ResponseStatus addRating(int seriesId, String guestSessionId, String sessionId, double rating) throws TmdbException {
-        return RatingRequests.add(tmdbApiClient, ratingUrl(seriesId), guestSessionId, sessionId, rating);
+        return new RatingRequests(tmdbApiClient, guestSessionId, sessionId).add(ratingUrl(seriesId), rating);
     }
 
     /**
@@ -372,7 +372,7 @@ public class TmdbTvSeries {
      * @throws TmdbException If there was an error making the request or mapping the response.
      */
     public ResponseStatus deleteRating(int seriesId, String guestSessionId, String sessionId) throws TmdbException {
-        return RatingRequests.delete(tmdbApiClient, ratingUrl(seriesId), guestSessionId, sessionId);
+        return new RatingRequests(tmdbApiClient, guestSessionId, sessionId).delete(ratingUrl(seriesId));
     }
 
     private ApiUrl ratingUrl(int seriesId) {
