@@ -13,7 +13,6 @@ import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
 import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 import static uk.co.conoregan.themoviedbapi.TmdbCollections.TMDB_METHOD_COLLECTION;
@@ -96,6 +95,7 @@ public class TmdbCollectionsTest extends AbstractTmdbApiTest<TmdbCollections> {
         when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
 
         List<Translation> translations = getApiToTest().getTranslations(collectionId);
-        assertFalse(translations.isEmpty());
+        assertNotNull(translations);
+        TestUtils.validateAbstractJsonMappingFields(translations);
     }
 }

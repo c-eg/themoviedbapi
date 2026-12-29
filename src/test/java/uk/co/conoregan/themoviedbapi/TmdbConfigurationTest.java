@@ -55,11 +55,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
 
         List<Country> countries = getApiToTest().getCountries(null);
         assertNotNull(countries);
-        assertFalse(countries.isEmpty());
-
-        Country country = countries.get(0);
-        assertNotNull(country);
-        TestUtils.validateAbstractJsonMappingFields(country);
+        TestUtils.validateAbstractJsonMappingFields(countries);
     }
 
     /**
@@ -73,11 +69,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
 
         List<Job> jobs = getApiToTest().getJobs();
         assertNotNull(jobs);
-        assertFalse(jobs.isEmpty());
-
-        Job job = jobs.get(0);
-        assertNotNull(job);
-        TestUtils.validateAbstractJsonMappingFields(job);
+        TestUtils.validateAbstractJsonMappingFields(jobs);
     }
 
     /**
@@ -91,11 +83,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
 
         List<Language> languages = getApiToTest().getLanguages();
         assertNotNull(languages);
-        assertFalse(languages.isEmpty());
-
-        Language language = languages.get(0);
-        assertNotNull(language);
-        TestUtils.validateAbstractJsonMappingFields(language);
+        TestUtils.validateAbstractJsonMappingFields(languages);
     }
 
     /**
@@ -126,10 +114,6 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
 
         List<Timezone> timezones = getApiToTest().getTimezones();
         assertNotNull(timezones);
-        assertFalse(timezones.isEmpty());
-
-        Timezone timezone = timezones.get(0);
-        assertNotNull(timezone);
-        TestUtils.validateAbstractJsonMappingFields(timezone);
+        TestUtils.validateAbstractJsonMappingFields(timezones);
     }
 }

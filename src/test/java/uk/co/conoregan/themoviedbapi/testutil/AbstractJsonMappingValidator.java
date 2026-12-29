@@ -48,6 +48,13 @@ public class AbstractJsonMappingValidator {
         visitFields(objectToCheck, objectToCheck.getClass().getName(), this::checkFixtureField);
     }
 
+    AbstractJsonMappingValidator(List<? extends AbstractJsonMapping> items) {
+        this.validatorConfig = ValidatorConfig.builder().build();
+
+        collectUnknownFields("$", items);
+        checkFixtureField("$", items);
+    }
+
     /**
      * Checks every mapped object for unknown fields, then checks the fixture's null and empty field expectations.
      */

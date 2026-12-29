@@ -3,6 +3,7 @@ package uk.co.conoregan.themoviedbapi.testutil;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.apache.commons.io.IOUtils;
 import uk.co.conoregan.themoviedbapi.model.core.AbstractJsonMapping;
@@ -44,5 +45,12 @@ public final class TestUtils {
     public static void validateAbstractJsonMappingFields(AbstractJsonMapping objectToCheck, ValidatorConfig validatorConfig) {
         AbstractJsonMappingValidator abstractJsonMappingValidator = new AbstractJsonMappingValidator(objectToCheck, validatorConfig);
         abstractJsonMappingValidator.validateAll();
+    }
+
+    /**
+     * Checks a list returned directly by an endpoint, using its first item as the fixture sample.
+     */
+    public static void validateAbstractJsonMappingFields(List<? extends AbstractJsonMapping> items) {
+        new AbstractJsonMappingValidator(items).validateAll();
     }
 }

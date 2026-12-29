@@ -11,7 +11,6 @@ import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
 import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 import static uk.co.conoregan.themoviedbapi.TmdbGenre.TMDB_METHOD_GENRE;
@@ -37,11 +36,7 @@ public class TmdbGenresTest extends AbstractTmdbApiTest<TmdbGenre> {
 
         List<Genre> genres = getApiToTest().getMovieList("en");
         assertNotNull(genres);
-        assertFalse(genres.isEmpty());
-
-        Genre genre = genres.get(0);
-        assertNotNull(genre);
-        TestUtils.validateAbstractJsonMappingFields(genre);
+        TestUtils.validateAbstractJsonMappingFields(genres);
     }
 
     /**
@@ -55,10 +50,6 @@ public class TmdbGenresTest extends AbstractTmdbApiTest<TmdbGenre> {
 
         List<Genre> genres = getApiToTest().getTvList("en");
         assertNotNull(genres);
-        assertFalse(genres.isEmpty());
-
-        Genre genre = genres.get(0);
-        assertNotNull(genre);
-        TestUtils.validateAbstractJsonMappingFields(genre);
+        TestUtils.validateAbstractJsonMappingFields(genres);
     }
 }

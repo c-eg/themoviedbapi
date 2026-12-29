@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.certifications.CertificationResults;
+import uk.co.conoregan.themoviedbapi.model.configuration.Country;
 import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
 import uk.co.conoregan.themoviedbapi.model.core.multi.MultiResultsPage;
 
@@ -33,6 +34,16 @@ class AbstractJsonMappingValidatorTest {
         AssertionError failure = assertThrows(AssertionError.class,
             () -> TestUtils.validateAbstractJsonMappingFields(movies, MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY));
         assertTrue(failure.getMessage().contains("results[1].unexpected_movie_field"), failure::getMessage);
+    }
+
+    @Test
+    void reportsIndexesForListsReturnedDirectly() throws IOException {
+        JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/configuration/countries.json"));
+        ((ObjectNode) response.get(1)).put("unexpected_country", true);
+        List<Country> countries = OBJECT_MAPPER.readerForListOf(Country.class).readValue(response);
+
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(countries));
+        assertTrue(failure.getMessage().contains("$[1].unexpected_country"), failure::getMessage);
     }
 
     @Test
