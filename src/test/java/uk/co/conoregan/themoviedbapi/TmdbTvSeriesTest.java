@@ -100,9 +100,9 @@ public class TmdbTvSeriesTest extends AbstractTmdbApiTest<TmdbTvSeries> {
      */
     @Test
     public void testGetAccountStates() throws IOException, TmdbException {
-        requests.expectGet("/3/tv/123/account_states?session_id=123", "tv_series/account_states.json");
+        requests.expectGet("/3/tv/123/account_states?session_id=testSessionId", "tv_series/account_states.json");
 
-        AccountStates accountStates = getApiToTest().getAccountStates(123, "123", null);
+        AccountStates accountStates = getApiToTest().getAccountStates(123, "testSessionId", null);
         assertNotNull(accountStates);
         TestUtils.validateAbstractJsonMappingFields(accountStates);
     }

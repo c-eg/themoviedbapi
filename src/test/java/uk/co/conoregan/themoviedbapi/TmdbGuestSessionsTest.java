@@ -28,10 +28,11 @@ public class TmdbGuestSessionsTest extends AbstractTmdbApiTest<TmdbGuestSessions
      */
     @Test
     public void testGetRatedMovies() throws IOException, TmdbException {
-        requests.expectGet("/3/guest_session/1/rated/movies?language=en&page=1&sort_by=created_at.desc",
+        requests.expectGet("/3/guest_session/guestSessionId/rated/movies?language=en&page=1&sort_by=created_at.desc",
             "guest_sessions/rated_movies.json");
 
-        RatedMovieResultsPage ratedMovieResultsPage = getApiToTest().getRatedMovies("1", "en", 1, AccountSortBy.CREATED_AT_DESC);
+        RatedMovieResultsPage ratedMovieResultsPage = getApiToTest().getRatedMovies("guestSessionId", "en", 1,
+            AccountSortBy.CREATED_AT_DESC);
         assertNotNull(ratedMovieResultsPage);
 
         ValidatorConfig validatorConfig = ValidatorConfig.builder()
@@ -45,9 +46,11 @@ public class TmdbGuestSessionsTest extends AbstractTmdbApiTest<TmdbGuestSessions
      */
     @Test
     public void testGetRatedTvSeries() throws IOException, TmdbException {
-        requests.expectGet("/3/guest_session/1/rated/tv?language=en&page=1&sort_by=created_at.desc", "guest_sessions/rated_tv.json");
+        requests.expectGet("/3/guest_session/guestSessionId/rated/tv?language=en&page=1&sort_by=created_at.desc",
+            "guest_sessions/rated_tv.json");
 
-        RatedTvSeriesResultsPage ratedTvSeriesResultsPage = getApiToTest().getRatedTvSeries("1", "en", 1, AccountSortBy.CREATED_AT_DESC);
+        RatedTvSeriesResultsPage ratedTvSeriesResultsPage = getApiToTest().getRatedTvSeries("guestSessionId", "en", 1,
+            AccountSortBy.CREATED_AT_DESC);
         assertNotNull(ratedTvSeriesResultsPage);
         TestUtils.validateAbstractJsonMappingFields(ratedTvSeriesResultsPage);
     }
@@ -57,10 +60,10 @@ public class TmdbGuestSessionsTest extends AbstractTmdbApiTest<TmdbGuestSessions
      */
     @Test
     public void testGetRatedTvEpisodes() throws IOException, TmdbException {
-        requests.expectGet("/3/guest_session/1/rated/tv/episodes?language=en&page=1&sort_by=created_at.desc",
+        requests.expectGet("/3/guest_session/guestSessionId/rated/tv/episodes?language=en&page=1&sort_by=created_at.desc",
             "guest_sessions/rated_tv_episodes.json");
 
-        RatedTvEpisodeResultsPage ratedTvEpisodesResultsPage = getApiToTest().getRatedTvEpisodes("1", "en", 1,
+        RatedTvEpisodeResultsPage ratedTvEpisodesResultsPage = getApiToTest().getRatedTvEpisodes("guestSessionId", "en", 1,
             AccountSortBy.CREATED_AT_DESC);
         assertNotNull(ratedTvEpisodesResultsPage);
         TestUtils.validateAbstractJsonMappingFields(ratedTvEpisodesResultsPage);
