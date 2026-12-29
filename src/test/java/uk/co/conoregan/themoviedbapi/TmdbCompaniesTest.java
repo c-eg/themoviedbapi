@@ -7,15 +7,9 @@ import uk.co.conoregan.themoviedbapi.model.companies.AlternativeNamesResultsPage
 import uk.co.conoregan.themoviedbapi.model.companies.Company;
 import uk.co.conoregan.themoviedbapi.model.core.image.ImageResults;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbCompanies.TMDB_METHOD_COMPANY;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbCompanies}.
@@ -31,13 +25,9 @@ public class TmdbCompaniesTest extends AbstractTmdbApiTest<TmdbCompanies> {
      */
     @Test
     public void testGetDetails() throws IOException, TmdbException {
-        int companyId = 1;
+        requests.expectGet("/3/company/1", "companies/details.json");
 
-        String body = TestUtils.readTestFile("api_responses/companies/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_COMPANY + "/" + companyId;
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
-
-        Company company = getApiToTest().getDetails(companyId);
+        Company company = getApiToTest().getDetails(1);
         assertNotNull(company);
         TestUtils.validateAbstractJsonMappingFields(company);
     }
@@ -47,11 +37,7 @@ public class TmdbCompaniesTest extends AbstractTmdbApiTest<TmdbCompanies> {
      */
     @Test
     public void testGetAlternativeNames() throws IOException, TmdbException {
-        int companyId = 1;
-
-        String body = TestUtils.readTestFile("api_responses/companies/alternative_names.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_COMPANY + "/" + companyId + "/alternative_names";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/company/1/alternative_names", "companies/alternative_names.json");
 
         AlternativeNamesResultsPage alternativeNamesResultsPage = getApiToTest().getAlternativeNames(1);
         assertNotNull(alternativeNamesResultsPage);
@@ -63,11 +49,7 @@ public class TmdbCompaniesTest extends AbstractTmdbApiTest<TmdbCompanies> {
      */
     @Test
     public void testGetImages() throws IOException, TmdbException {
-        int companyId = 1;
-
-        String body = TestUtils.readTestFile("api_responses/companies/images.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_COMPANY + "/" + companyId + "/images";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/company/1/images", "companies/images.json");
 
         ImageResults logoImageResults = getApiToTest().getImages(1);
         assertNotNull(logoImageResults);

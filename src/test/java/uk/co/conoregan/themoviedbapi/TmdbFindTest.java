@@ -7,16 +7,10 @@ import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.find.FindResults;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 import uk.co.conoregan.themoviedbapi.tools.model.time.ExternalSource;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbFind.TMDB_METHOD_FIND;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbFind}.
@@ -32,9 +26,7 @@ public class TmdbFindTest extends AbstractTmdbApiTest<TmdbFind> {
      */
     @Test
     public void testFindByIdMovieResults() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/find/movie_results.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_FIND + "/nm0000158?external_source=imdb_id";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/find/nm0000158?external_source=imdb_id", "find/movie_results.json");
 
         FindResults findResults = getApiToTest().findById("nm0000158", ExternalSource.IMDB_ID, null);
         assertNotNull(findResults);
@@ -56,9 +48,7 @@ public class TmdbFindTest extends AbstractTmdbApiTest<TmdbFind> {
      */
     @Test
     public void testFindByIdPersonResults() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/find/person_results.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_FIND + "/nm0000158?external_source=imdb_id";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/find/nm0000158?external_source=imdb_id", "find/person_results.json");
 
         FindResults findResults = getApiToTest().findById("nm0000158", ExternalSource.IMDB_ID, null);
         assertNotNull(findResults);
@@ -79,9 +69,7 @@ public class TmdbFindTest extends AbstractTmdbApiTest<TmdbFind> {
      */
     @Test
     public void testFindByIdTvResults() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/find/tv_results.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_FIND + "/nm0000158?external_source=imdb_id";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/find/nm0000158?external_source=imdb_id", "find/tv_results.json");
 
         FindResults findResults = getApiToTest().findById("nm0000158", ExternalSource.IMDB_ID, null);
         assertNotNull(findResults);
@@ -102,9 +90,7 @@ public class TmdbFindTest extends AbstractTmdbApiTest<TmdbFind> {
      */
     @Test
     public void testFindByIdTvSeasonResults() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/find/tv_season_results.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_FIND + "/nm0000158?external_source=imdb_id";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/find/nm0000158?external_source=imdb_id", "find/tv_season_results.json");
 
         FindResults findResults = getApiToTest().findById("nm0000158", ExternalSource.IMDB_ID, null);
         assertNotNull(findResults);
@@ -125,9 +111,7 @@ public class TmdbFindTest extends AbstractTmdbApiTest<TmdbFind> {
      */
     @Test
     public void testFindByIdTvEpisodeResults() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/find/tv_episode_results.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_FIND + "/nm0000158?external_source=imdb_id";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/find/nm0000158?external_source=imdb_id", "find/tv_episode_results.json");
 
         FindResults findResults = getApiToTest().findById("nm0000158", ExternalSource.IMDB_ID, null);
         assertNotNull(findResults);

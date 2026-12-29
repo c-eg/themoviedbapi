@@ -10,16 +10,10 @@ import uk.co.conoregan.themoviedbapi.model.configuration.Job;
 import uk.co.conoregan.themoviedbapi.model.configuration.Timezone;
 import uk.co.conoregan.themoviedbapi.model.core.Language;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbConfiguration.TMDB_METHOD_CONFIGURATION;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbConfiguration}.
@@ -35,9 +29,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
      */
     @Test
     public void testGetDetails() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/configuration/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_CONFIGURATION;
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/configuration", "configuration/details.json");
 
         Configuration configuration = getApiToTest().getDetails();
         assertNotNull(configuration);
@@ -49,9 +41,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
      */
     @Test
     public void testGetCountries() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/configuration/countries.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_CONFIGURATION + "/countries";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/configuration/countries", "configuration/countries.json");
 
         List<Country> countries = getApiToTest().getCountries(null);
         assertNotNull(countries);
@@ -67,9 +57,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
      */
     @Test
     public void testGetJobs() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/configuration/jobs.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_CONFIGURATION + "/jobs";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/configuration/jobs", "configuration/jobs.json");
 
         List<Job> jobs = getApiToTest().getJobs();
         assertNotNull(jobs);
@@ -85,9 +73,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
      */
     @Test
     public void testGetLanguages() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/configuration/languages.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_CONFIGURATION + "/languages";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/configuration/languages", "configuration/languages.json");
 
         List<Language> languages = getApiToTest().getLanguages();
         assertNotNull(languages);
@@ -103,9 +89,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
      */
     @Test
     public void testGetPrimaryTranslations() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/configuration/primary_translations.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_CONFIGURATION + "/primary_translations";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/configuration/primary_translations", "configuration/primary_translations.json");
 
         List<String> primaryTranslations = getApiToTest().getPrimaryTranslations();
         assertNotNull(primaryTranslations);
@@ -120,9 +104,7 @@ public class TmdbConfigurationTest extends AbstractTmdbApiTest<TmdbConfiguration
      */
     @Test
     public void testGetTimezones() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/configuration/timezones.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_CONFIGURATION + "/timezones";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/configuration/timezones", "configuration/timezones.json");
 
         List<Timezone> timezones = getApiToTest().getTimezones();
         assertNotNull(timezones);

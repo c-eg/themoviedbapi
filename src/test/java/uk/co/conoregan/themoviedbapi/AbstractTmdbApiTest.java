@@ -1,34 +1,35 @@
 package uk.co.conoregan.themoviedbapi;
 
 import lombok.Getter;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequestExecutor;
 
 /**
  * Abstract test class for TMDB API tests.
  *
  * @param <T> the type of TMDB API to test.
  */
-@Getter
-@ExtendWith(MockitoExtension.class)
 public abstract class AbstractTmdbApiTest<T> {
+    final RequestExpectations requests = new RequestExpectations();
+
+    @Getter
     private TmdbApi tmdbApi;
 
-    @Mock
-    private TmdbRequestExecutor requestExecutor;
-
+    @Getter
     private T apiToTest;
 
     /**
-     * Sets up TmdbApi class with a mocked TmdbRequestExecutor.
+     * Sets up the endpoint with the fixture executor.
      */
     @BeforeEach
     public void setUp() {
-        tmdbApi = new TmdbApi(requestExecutor);
+        tmdbApi = new TmdbApi(requests);
         apiToTest = createApiToTest();
+    }
+
+    @AfterEach
+    void verifyRequests() {
+        requests.verify();
     }
 
     /**

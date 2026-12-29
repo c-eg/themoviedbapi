@@ -8,16 +8,10 @@ import uk.co.conoregan.themoviedbapi.model.collections.CollectionInfo;
 import uk.co.conoregan.themoviedbapi.model.collections.Images;
 import uk.co.conoregan.themoviedbapi.model.collections.Translation;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbCollections.TMDB_METHOD_COLLECTION;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbCollections}.
@@ -36,10 +30,7 @@ public class TmdbCollectionsTest extends AbstractTmdbApiTest<TmdbCollections> {
         int collectionId = 1;
         String language = "en";
 
-        String body = TestUtils.readTestFile("api_responses/collections/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_COLLECTION + "/" +
-            collectionId + "?" + "language=" + language;
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/collection/1?language=en", "collections/details.json");
 
         CollectionInfo collectionInfo = getApiToTest().getDetails(collectionId, language);
         assertNotNull(collectionInfo);
@@ -55,10 +46,7 @@ public class TmdbCollectionsTest extends AbstractTmdbApiTest<TmdbCollections> {
         int collectionId = 1;
         String language = "en";
 
-        String body = TestUtils.readTestFile("api_responses/collections/images.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_COLLECTION + "/" +
-            collectionId + "/images?language=" + language;
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/collection/1/images?language=en", "collections/images.json");
 
         Images images = getApiToTest().getImages(collectionId, language);
         assertNotNull(images);
@@ -74,10 +62,7 @@ public class TmdbCollectionsTest extends AbstractTmdbApiTest<TmdbCollections> {
         int collectionId = 1;
         String[] includeImageLanguage = new String[] {"en", "it"};
 
-        String body = TestUtils.readTestFile("api_responses/collections/images.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_COLLECTION + "/" +
-            collectionId + "/images?include_image_language=en%2Cit";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/collection/1/images?include_image_language=en%2Cit", "collections/images.json");
 
         Images images = getApiToTest().getImages(collectionId, null, includeImageLanguage);
         assertNotNull(images);
@@ -91,9 +76,7 @@ public class TmdbCollectionsTest extends AbstractTmdbApiTest<TmdbCollections> {
     public void testGetTranslations() throws IOException, TmdbException {
         int collectionId = 1;
 
-        String body = TestUtils.readTestFile("api_responses/collections/translations.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_COLLECTION + "/" + collectionId + "/translations";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/collection/1/translations", "collections/translations.json");
 
         List<Translation> translations = getApiToTest().getTranslations(collectionId);
         assertFalse(translations.isEmpty());

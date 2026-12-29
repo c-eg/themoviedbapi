@@ -16,17 +16,10 @@ import uk.co.conoregan.themoviedbapi.model.tv.season.Images;
 import uk.co.conoregan.themoviedbapi.model.tv.season.TvSeasonDb;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 import uk.co.conoregan.themoviedbapi.tools.appendtoresponse.TvSeasonsAppendToResponse;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbTvSeasons.TMDB_METHOD_TV_SEASON;
-import static uk.co.conoregan.themoviedbapi.TmdbTvSeries.TMDB_METHOD_TV;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbTvSeasons}.
@@ -42,9 +35,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetDetails() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1?language=en-US", "tv_seasons/details.json");
 
         TvSeasonDb tvSeason = getApiToTest().getDetails(123, 1, "en-US");
         assertNotNull(tvSeason);
@@ -71,11 +62,10 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetDetailsWithAppendToResponse() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/details_with_append_to_response.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1?language=en-US&" +
-            "append_to_response=account_states%2Caggregate_credits%2Ccredits%2Cexternal_ids%2Cimages%2Ctranslations%2C" +
-            "videos%2Cwatch%2Fproviders";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet(
+            "/3/tv/123/season/1?language=en-US&append_to_response=account_states%2Caggregate_credits%2Ccredits" +
+                "%2Cexternal_ids%2Cimages%2Ctranslations%2Cvideos%2Cwatch%2Fproviders",
+            "tv_seasons/details_with_append_to_response.json");
 
         TvSeasonDb tvSeason = getApiToTest().getDetails(123, 1, "en-US", TvSeasonsAppendToResponse.values());
         assertNotNull(tvSeason);
@@ -88,9 +78,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetAccountStates() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/account_states.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/account_states?session_id=123";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/account_states?session_id=123", "tv_seasons/account_states.json");
 
         AccountStateResults accountStates = getApiToTest().getAccountStates(123, 1, "123", null);
         assertNotNull(accountStates);
@@ -102,9 +90,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetAggregateCredits() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/aggregate_credits.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/aggregate_credits?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/aggregate_credits?language=en-US", "tv_seasons/aggregate_credits.json");
 
         AggregateCredits aggregateCredits = getApiToTest().getAggregateCredits(123, 1, "en-US");
         assertNotNull(aggregateCredits);
@@ -116,9 +102,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetChanges() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/changes.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/" + TMDB_METHOD_TV_SEASON + "/123/changes?page=1";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/season/123/changes?page=1", "tv_seasons/changes.json");
 
         ChangeResults changes = getApiToTest().getChanges(123, null, null, 1);
         assertNotNull(changes);
@@ -130,9 +114,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetCredits() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/credits.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/credits?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/credits?language=en-US", "tv_seasons/credits.json");
 
         Credits credits = getApiToTest().getCredits(123, 1, "en-US");
         assertNotNull(credits);
@@ -144,9 +126,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetExternalIds() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/external_ids.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/external_ids";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/external_ids", "tv_seasons/external_ids.json");
 
         ExternalIds externalIds = getApiToTest().getExternalIds(123, 1);
         assertNotNull(externalIds);
@@ -158,9 +138,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetImages() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/images.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/images?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/images?language=en-US", "tv_seasons/images.json");
 
         Images images = getApiToTest().getImages(123, 1, "en-US");
         assertNotNull(images);
@@ -172,9 +150,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetTranslations() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/translations.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/translations";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/translations", "tv_seasons/translations.json");
 
         Translations translations = getApiToTest().getTranslations(123, 1);
         assertNotNull(translations);
@@ -186,9 +162,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetVideos() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/videos.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/videos?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/videos?language=en-US", "tv_seasons/videos.json");
 
         VideoResults videos = getApiToTest().getVideos(123, 1, "en-US");
         assertNotNull(videos);
@@ -200,9 +174,7 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
      */
     @Test
     public void testGetWatchProviders() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_seasons/watch_providers.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/watch/providers?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/watch/providers?language=en-US", "tv_seasons/watch_providers.json");
 
         ProviderResults watchProviders = getApiToTest().getWatchProviders(123, 1, "en-US");
         assertNotNull(watchProviders);

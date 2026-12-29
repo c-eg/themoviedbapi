@@ -11,16 +11,10 @@ import uk.co.conoregan.themoviedbapi.model.watchproviders.Provider;
 import uk.co.conoregan.themoviedbapi.model.watchproviders.ProviderResults;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbWatchProviders.TMDB_METHOD_WATCH_PROVIDERS;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbWatchProviders}.
@@ -36,9 +30,7 @@ public class TmdbWatchProvidersTest extends AbstractTmdbApiTest<TmdbWatchProvide
      */
     @Test
     public void testGetAvailableRegions() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/watch_providers/available_regions.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_WATCH_PROVIDERS + "/regions?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/watch/providers/regions?language=en-US", "watch_providers/available_regions.json");
 
         AvailableRegionResults availableRegionResults = getApiToTest().getAvailableRegions("en-US");
         assertNotNull(availableRegionResults);
@@ -50,9 +42,7 @@ public class TmdbWatchProvidersTest extends AbstractTmdbApiTest<TmdbWatchProvide
      */
     @Test
     public void testGetMovieProviders() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/watch_providers/movie_providers.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_WATCH_PROVIDERS + "/movie?language=en-US&watch_region=US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/watch/providers/movie?language=en-US&watch_region=US", "watch_providers/movie_providers.json");
 
         ProviderResults providerResults = getApiToTest().getMovieProviders("en-US", "US");
         assertNotNull(providerResults);
@@ -72,9 +62,7 @@ public class TmdbWatchProvidersTest extends AbstractTmdbApiTest<TmdbWatchProvide
      */
     @Test
     public void testGetTvProviders() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/watch_providers/tv_providers.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_WATCH_PROVIDERS + "/tv?language=en-US&watch_region=US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/watch/providers/tv?language=en-US&watch_region=US", "watch_providers/tv_providers.json");
 
         ProviderResults providerResults = getApiToTest().getTvProviders("en-US", "US");
         assertNotNull(providerResults);
