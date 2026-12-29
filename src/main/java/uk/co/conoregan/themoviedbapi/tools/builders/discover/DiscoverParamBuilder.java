@@ -40,6 +40,11 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     private static final String PARAM_WITH_RUNTIME_GTE = "with_runtime.gte";
     private static final String PARAM_WITH_RUNTIME_LTE = "with_runtime.lte";
     private static final String PARAM_WITH_WATCH_PROVIDERS = "with_watch_providers";
+
+    private static final String NEGATIVE_VOTE_AVERAGE = "Vote average must be >= 0";
+    private static final String NEGATIVE_VOTE_COUNT = "Vote count must be >= 0";
+    private static final String NEGATIVE_RUNTIME = "Runtime must be >= 0";
+
     @Getter(AccessLevel.PROTECTED)
     private final Map<String, String> params = new HashMap<>();
 
@@ -88,19 +93,19 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T voteAverageGte(double voteAverageGte) {
-        return putNonNegative(PARAM_VOTE_AVERAGE_GTE, voteAverageGte, "Vote average must be >= 0");
+        return putNonNegative(PARAM_VOTE_AVERAGE_GTE, voteAverageGte, NEGATIVE_VOTE_AVERAGE);
     }
 
     public T voteAverageLte(double voteAverageLte) {
-        return putNonNegative(PARAM_VOTE_AVERAGE_LTE, voteAverageLte, "Vote average must be >= 0");
+        return putNonNegative(PARAM_VOTE_AVERAGE_LTE, voteAverageLte, NEGATIVE_VOTE_AVERAGE);
     }
 
     public T voteCountGte(double voteCountGte) {
-        return putNonNegative(PARAM_VOTE_COUNT_GTE, voteCountGte, "Vote count must be >= 0");
+        return putNonNegative(PARAM_VOTE_COUNT_GTE, voteCountGte, NEGATIVE_VOTE_COUNT);
     }
 
     public T voteCountLte(double voteCountLte) {
-        return putNonNegative(PARAM_VOTE_COUNT_LTE, voteCountLte, "Vote count must be >= 0");
+        return putNonNegative(PARAM_VOTE_COUNT_LTE, voteCountLte, NEGATIVE_VOTE_COUNT);
     }
 
     public T withWatchMonetizationTypes(List<String> withWatchMonetizationTypes, boolean orQuery) {
@@ -154,11 +159,11 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withRuntimeGte(int runtimeGte) {
-        return putNonNegative(PARAM_WITH_RUNTIME_GTE, runtimeGte, "Runtime must be >= 0");
+        return putNonNegative(PARAM_WITH_RUNTIME_GTE, runtimeGte, NEGATIVE_RUNTIME);
     }
 
     public T withRuntimeLte(int runtimeLte) {
-        return putNonNegative(PARAM_WITH_RUNTIME_LTE, runtimeLte, "Runtime must be >= 0");
+        return putNonNegative(PARAM_WITH_RUNTIME_LTE, runtimeLte, NEGATIVE_RUNTIME);
     }
 
     public T withWatchProviders(List<Integer> watchProviderIds, boolean orQuery) {
