@@ -8,19 +8,11 @@ import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
 import uk.co.conoregan.themoviedbapi.model.core.TvSeriesResultsPage;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 import uk.co.conoregan.themoviedbapi.tools.builders.discover.DiscoverMovieParamBuilder;
 import uk.co.conoregan.themoviedbapi.tools.builders.discover.DiscoverTvParamBuilder;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbDiscover.TMDB_METHOD_DISCOVER;
-import static uk.co.conoregan.themoviedbapi.TmdbDiscover.TMDB_METHOD_MOVIE;
-import static uk.co.conoregan.themoviedbapi.TmdbDiscover.TMDB_METHOD_TV;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbDiscover}.
@@ -36,9 +28,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
      */
     @Test
     public void testGetMovie() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/discover/movies.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_DISCOVER + "/" + TMDB_METHOD_MOVIE + "?page=1";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/discover/movie?page=1", "discover/movies.json");
 
         DiscoverMovieParamBuilder discoverMovieParamBuilder = new DiscoverMovieParamBuilder()
             .page(1);
@@ -57,9 +47,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
      */
     @Test
     public void testGetMovieNullBuilder() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/discover/movies.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_DISCOVER + "/" + TMDB_METHOD_MOVIE;
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/discover/movie", "discover/movies.json");
 
         MovieResultsPage movieResultsPage = getApiToTest().getMovie(null);
         assertNotNull(movieResultsPage);
@@ -75,9 +63,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
      */
     @Test
     public void testGetTv() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/discover/tv.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_DISCOVER + "/" + TMDB_METHOD_TV + "?page=1";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/discover/tv?page=1", "discover/tv.json");
 
         DiscoverTvParamBuilder discoverTvParamBuilder = new DiscoverTvParamBuilder()
             .page(1);
@@ -92,9 +78,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
      */
     @Test
     public void testGetTvNullBuilder() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/discover/tv.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_DISCOVER + "/" + TMDB_METHOD_TV;
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/discover/tv", "discover/tv.json");
 
         TvSeriesResultsPage tvSeriesResultsPage = getApiToTest().getTv(null);
         assertNotNull(tvSeriesResultsPage);

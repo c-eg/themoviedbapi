@@ -1,8 +1,8 @@
 package uk.co.conoregan.themoviedbapi;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.core.AccountStates;
@@ -25,17 +25,11 @@ import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
 import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 import uk.co.conoregan.themoviedbapi.tools.TmdbResponseCode;
 import uk.co.conoregan.themoviedbapi.tools.appendtoresponse.MovieAppendToResponse;
-import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbMovies.TMDB_METHOD_MOVIE;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbMovies}.
@@ -51,9 +45,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetDetails() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123?language=en-US", "movies/details.json");
 
         MovieDb movie = getApiToTest().getDetails(123, "en-US");
         assertNotNull(movie);
@@ -85,11 +77,11 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetDetailsWithAppendToResponse() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/details_with_append_to_response.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123?language=en-US&append_to_response=account_states%2C" +
-            "alternative_titles%2Ccredits%2Cchanges%2Cexternal_ids%2Cimages%2Ckeywords%2Clists%2Crecommendations%2Crelease_dates%2C" +
-            "reviews%2Csimilar%2Ctranslations%2Cvideos%2Cwatch%2Fproviders";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet(
+            "/3/movie/123?language=en-US&append_to_response=account_states%2Calternative_titles%2Ccredits%2Cchanges" +
+                "%2Cexternal_ids%2Cimages%2Ckeywords%2Clists%2Crecommendations%2Crelease_dates%2Creviews%2Csimilar" +
+                "%2Ctranslations%2Cvideos%2Cwatch%2Fproviders",
+            "movies/details_with_append_to_response.json");
 
         MovieDb movie = getApiToTest().getDetails(123, "en-US", MovieAppendToResponse.values());
         assertNotNull(movie);
@@ -109,11 +101,9 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetAccountStates() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/account_states.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/account_states?session_id=123";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/account_states?session_id=testSessionId", "movies/account_states.json");
 
-        AccountStates accountStates = getApiToTest().getAccountStates(123, "123", null);
+        AccountStates accountStates = getApiToTest().getAccountStates(123, "testSessionId", null);
         assertNotNull(accountStates);
         TestUtils.validateAbstractJsonMappingFields(accountStates);
     }
@@ -123,9 +113,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetAlternativeTitles() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/alternative_titles.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/alternative_titles?country=US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/alternative_titles?country=US", "movies/alternative_titles.json");
 
         AlternativeTitles alternativeTitles = getApiToTest().getAlternativeTitles(123, "US");
         assertNotNull(alternativeTitles);
@@ -137,9 +125,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetChanges() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/changes.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/changes";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/changes", "movies/changes.json");
 
         ChangeResults changeResults = getApiToTest().getChanges(123, null, null, null);
         assertNotNull(changeResults);
@@ -151,9 +137,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetCredits() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/credits.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/credits?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/credits?language=en-US", "movies/credits.json");
 
         Credits credits = getApiToTest().getCredits(123, "en-US");
         assertNotNull(credits);
@@ -165,9 +149,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetExternalIds() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/external_ids.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/external_ids";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/external_ids", "movies/external_ids.json");
 
         ExternalIds externalIds = getApiToTest().getExternalIds(123);
         assertNotNull(externalIds);
@@ -179,9 +161,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetImages() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/images.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/images?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/images?language=en-US", "movies/images.json");
 
         Images images = getApiToTest().getImages(123, "en-US");
         assertNotNull(images);
@@ -193,9 +173,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetKeywords() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/keywords.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/keywords";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/keywords", "movies/keywords.json");
 
         KeywordResults keywords = getApiToTest().getKeywords(123);
         assertNotNull(keywords);
@@ -207,9 +185,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetLatest() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/latest.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/latest";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/latest", "movies/latest.json");
 
         MovieDb movie = getApiToTest().getLatest();
         assertNotNull(movie);
@@ -245,9 +221,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetLists() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/lists.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/lists?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/lists?language=en-US", "movies/lists.json");
 
         MovieListResultsPage lists = getApiToTest().getLists(123, "en-US", null);
         assertNotNull(lists);
@@ -259,9 +233,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetRecommendations() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/recommendations.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/recommendations?language=en-US&page=1";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/recommendations?language=en-US&page=1", "movies/recommendations.json");
 
         MovieResultsPage recommendations = getApiToTest().getRecommendations(123, "en-US", 1);
         assertNotNull(recommendations);
@@ -280,9 +252,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetReleaseDates() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/release_dates.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/release_dates";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/release_dates", "movies/release_dates.json");
 
         ReleaseDateResults releaseDates = getApiToTest().getReleaseDates(123);
         assertNotNull(releaseDates);
@@ -294,9 +264,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetReviews() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/reviews.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/reviews?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/reviews?language=en-US", "movies/reviews.json");
 
         ReviewResultsPage reviews = getApiToTest().getReviews(123, "en-US", null);
         assertNotNull(reviews);
@@ -308,9 +276,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetSimilar() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/similar.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/similar?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/similar?language=en-US", "movies/similar.json");
 
         MovieResultsPage similar = getApiToTest().getSimilar(123, "en-US", null);
         assertNotNull(similar);
@@ -329,9 +295,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetTranslations() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/translations.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/translations";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/translations", "movies/translations.json");
 
         Translations translations = getApiToTest().getTranslations(123);
         assertNotNull(translations);
@@ -343,9 +307,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetVideos() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/videos.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/videos?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/videos?language=en-US", "movies/videos.json");
 
         VideoResults videos = getApiToTest().getVideos(123, "en-US");
         assertNotNull(videos);
@@ -357,9 +319,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testGetWatchProviders() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/movies/watch_providers.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/watch/providers";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/movie/123/watch/providers", "movies/watch_providers.json");
 
         ProviderResults watchProviders = getApiToTest().getWatchProviders(123);
         assertNotNull(watchProviders);
@@ -372,13 +332,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testAddRating() throws IOException, TmdbException {
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("value", 2.1);
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/rating";
-        String body = TestUtils.readTestFile("api_responses/movies/add_rating.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.POST, "/3/movie/123/rating", Map.of("value", 2.1), "movies/add_rating.json");
 
         ResponseStatus responseStatus = getApiToTest().addRating(123, null, null, 2.1);
         assertNotNull(responseStatus);
@@ -391,9 +345,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
      */
     @Test
     public void testDeleteRating() throws IOException, TmdbException {
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_MOVIE + "/123/rating";
-        String body = TestUtils.readTestFile("api_responses/movies/delete_rating.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.DELETE))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.DELETE, "/3/movie/123/rating", null, "movies/delete_rating.json");
 
         ResponseStatus responseStatus = getApiToTest().deleteRating(123, null, null);
         assertNotNull(responseStatus);

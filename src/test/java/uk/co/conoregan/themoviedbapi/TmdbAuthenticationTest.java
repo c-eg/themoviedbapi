@@ -1,7 +1,7 @@
 package uk.co.conoregan.themoviedbapi;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.authentication.GuestSession;
@@ -13,18 +13,12 @@ import uk.co.conoregan.themoviedbapi.model.core.responses.TmdbResponseException;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
-import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbAuthentication.TMDB_METHOD_AUTH;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 import static uk.co.conoregan.themoviedbapi.tools.TmdbResponseCode.INVALID_API_KEY;
 
 /**
@@ -41,9 +35,7 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
      */
     @Test
     public void testCreateGuestSession() throws TmdbException, IOException {
-        String body = TestUtils.readTestFile("api_responses/authentication/create_guest_session.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH + "/guest_session/new";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/authentication/guest_session/new", "authentication/create_guest_session.json");
 
         GuestSession guestSession = getApiToTest().createGuestSession();
         assertNotNull(guestSession);
@@ -55,9 +47,7 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
      */
     @Test
     public void testCreateRequestToken() throws TmdbException, IOException {
-        String body = TestUtils.readTestFile("api_responses/authentication/create_request_token.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH + "/token/new";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/authentication/token/new", "authentication/create_request_token.json");
 
         RequestToken requestToken = getApiToTest().createRequestToken();
         assertNotNull(requestToken);
@@ -69,9 +59,7 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
      */
     @Test
     public void testGetTmdbAuthenticationUrlForRequestToken() throws TmdbException, IOException {
-        String body = TestUtils.readTestFile("api_responses/authentication/create_request_token.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH + "/token/new";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/authentication/token/new", "authentication/create_request_token.json");
 
         RequestToken requestToken = getApiToTest().createRequestToken();
         String authUrl = TmdbAuthentication.getTmdbAuthenticationUrlForRequestToken(requestToken, "redirectUrl");
@@ -84,9 +72,7 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
      */
     @Test
     public void testGetTmdbAuthenticationUrlForRequestTokenUnccessfulRequestToken() throws TmdbException, IOException {
-        String body = TestUtils.readTestFile("api_responses/authentication/create_request_token.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH + "/token/new";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/authentication/token/new", "authentication/create_request_token.json");
 
         RequestToken requestToken = getApiToTest().createRequestToken();
         requestToken.setSuccess(false);
@@ -102,13 +88,8 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
     public void testCreateSession() throws TmdbException, IOException {
         String requestTokenStr = "requestToken";
 
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("request_token", requestTokenStr);
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH + "/session/new";
-        String body = TestUtils.readTestFile("api_responses/authentication/create_session.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.POST, "/3/authentication/session/new",
+            Map.of("request_token", "requestToken"), "authentication/create_session.json");
 
         RequestToken requestToken = new RequestToken();
         requestToken.setSuccess(true);
@@ -137,15 +118,9 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
         requestToken.setSuccess(true);
         requestToken.setRequestToken("requestToken");
 
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("username", "username");
-        requestBody.put("password", "password");
-        requestBody.put("request_token", requestToken.getRequestToken());
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH + "/token/validate_with_login";
-        String body = TestUtils.readTestFile("api_responses/authentication/create_session_with_login.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.POST, "/3/authentication/token/validate_with_login",
+            Map.of("username", "username", "password", "password", "request_token", "requestToken"),
+            "authentication/create_session_with_login.json");
 
         RequestToken authenticatedRequestToken = getApiToTest().createAuthenticatedRequestToken(requestToken, "username", "password");
         assertNotNull(authenticatedRequestToken);
@@ -169,13 +144,8 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
      */
     @Test
     public void testDeleteSession() throws TmdbException, IOException {
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("session_id", "sessionId");
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH + "/session";
-        String body = TestUtils.readTestFile("api_responses/authentication/delete_session.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.DELETE, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.DELETE, "/3/authentication/session",
+            Map.of("session_id", "sessionId"), "authentication/delete_session.json");
 
         ResponseStatusDelete responseStatusDelete = getApiToTest().deleteSession("sessionId");
         assertNotNull(responseStatusDelete);
@@ -197,9 +167,7 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
      */
     @Test
     public void testValidateKey() throws TmdbException, IOException {
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH;
-        String body = TestUtils.readTestFile("api_responses/authentication/validate_key.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/authentication", "authentication/validate_key.json");
 
         ResponseStatusAuthentication responseStatusAuthentication = getApiToTest().validateKey();
         assertNotNull(responseStatusAuthentication);
@@ -212,11 +180,8 @@ public class TmdbAuthenticationTest extends AbstractTmdbApiTest<TmdbAuthenticati
      * Tests {@link TmdbAuthentication#validateKey()} with an unsuccessful result.
      */
     @Test
-    public void testValidateKeyUnsuccessful() throws IOException, TmdbException {
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_AUTH;
-        String body = TestUtils.readTestFile("api_responses/authentication/validate_key_unsuccessful.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET)))
-            .thenReturn(new TmdbResponse(INVALID_API_KEY.getHttpStatus(), body));
+    public void testValidateKeyUnsuccessful() throws IOException {
+        requests.expect(RequestType.GET, "/3/authentication", null, 401, "authentication/validate_key_unsuccessful.json");
 
         TmdbResponseException exception = assertThrowsExactly(TmdbResponseException.class, getApiToTest()::validateKey);
         assertEquals(INVALID_API_KEY, exception.getResponseCode());

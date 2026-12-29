@@ -18,15 +18,10 @@ import uk.co.conoregan.themoviedbapi.model.search.CompanyResultsPage;
 import uk.co.conoregan.themoviedbapi.model.search.KeywordResultsPage;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbSearch}.
@@ -42,9 +37,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
      */
     @Test
     public void testSearchCollection() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/search/collection.json");
-        String url = TMDB_API_BASE_URL + "search/collection?query=batman&language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/search/collection?query=batman&language=en-US", "search/collection.json");
 
         CollectionResultsPage collectionResultsPage = getApiToTest().searchCollection("batman", "en-US", null, null, null);
         assertNotNull(collectionResultsPage);
@@ -56,9 +49,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
      */
     @Test
     public void testSearchCompany() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/search/company.json");
-        String url = TMDB_API_BASE_URL + "search/company?query=amici+films";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/search/company?query=amici+films", "search/company.json");
 
         CompanyResultsPage companyResultsPage = getApiToTest().searchCompany("amici films", null);
         assertNotNull(companyResultsPage);
@@ -70,9 +61,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
      */
     @Test
     public void testSearchKeyword() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/search/keyword.json");
-        String url = TMDB_API_BASE_URL + "search/keyword?query=autograph";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/search/keyword?query=autograph", "search/keyword.json");
 
         KeywordResultsPage keywordResultsPage = getApiToTest().searchKeyword("autograph", null);
         assertNotNull(keywordResultsPage);
@@ -84,9 +73,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
      */
     @Test
     public void testSearchMovie() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/search/movie.json");
-        String url = TMDB_API_BASE_URL + "search/movie?query=batman&language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/search/movie?language=en-US&query=batman", "search/movie.json");
 
         MovieResultsPage movieResultsPage = getApiToTest().searchMovie("batman", null, "en-US", null, null, null, null);
         assertNotNull(movieResultsPage);
@@ -102,9 +89,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
      */
     @Test
     public void testSearchMulti() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/search/multi.json");
-        String url = TMDB_API_BASE_URL + "search/multi?query=batman&language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/search/multi?query=batman&language=en-US", "search/multi.json");
 
         MultiResultsPage multiResultsPage = getApiToTest().searchMulti("batman", null, "en-US", null);
         assertNotNull(multiResultsPage);
@@ -150,9 +135,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
      */
     @Test
     public void testSearchPerson() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/search/person.json");
-        String url = TMDB_API_BASE_URL + "search/person?query=vin&language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/search/person?query=vin&language=en-US", "search/person.json");
 
         PopularPersonResultsPage personResultsPage = getApiToTest().searchPerson("vin", null, "en-US", null);
         assertNotNull(personResultsPage);
@@ -164,9 +147,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
      */
     @Test
     public void testSearchTv() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/search/tv.json");
-        String url = TMDB_API_BASE_URL + "search/tv?query=batman&language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/search/tv?query=batman&language=en-US", "search/tv.json");
 
         TvSeriesResultsPage tvSeriesResultsPage = getApiToTest().searchTv("batman", null, null, "en-US", null, null);
         assertNotNull(tvSeriesResultsPage);

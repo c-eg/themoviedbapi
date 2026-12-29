@@ -1,8 +1,8 @@
 package uk.co.conoregan.themoviedbapi;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.account.Account;
@@ -17,17 +17,11 @@ import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
 import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 import uk.co.conoregan.themoviedbapi.tools.TmdbResponseCode;
 import uk.co.conoregan.themoviedbapi.tools.sortby.AccountSortBy;
-import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbAccount.TMDB_METHOD_ACCOUNT;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbAccount}.
@@ -43,9 +37,7 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
      */
     @Test
     public void testGetAccount() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/account/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT + "/1234?session_id=testSessionId";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234?session_id=testSessionId", "account/details.json");
 
         Account account = getApiToTest().getDetails(1234, "testSessionId");
         assertNotNull(account);
@@ -59,18 +51,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testAddFavourite() throws TmdbException, IOException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT + "/1234/favorite?session_id=testSessionId";
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("media_type", mediaType.toString());
-        requestBody.put("media_id", mediaId);
-        requestBody.put("favorite", true);
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String body = TestUtils.readTestFile("api_responses/account/add_favourite.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.POST, "/3/account/1234/favorite?session_id=testSessionId",
+            Map.of("media_type", "movie", "media_id", 5678, "favorite", true), "account/add_favourite.json");
 
         ResponseStatus responseStatus = getApiToTest().addFavorite(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
@@ -85,18 +70,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testRemoveFavorite() throws TmdbException, IOException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT + "/1234/favorite?session_id=testSessionId";
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("media_type", mediaType.toString());
-        requestBody.put("media_id", mediaId);
-        requestBody.put("favorite", false);
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String body = TestUtils.readTestFile("api_responses/account/add_favourite.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.POST, "/3/account/1234/favorite?session_id=testSessionId",
+            Map.of("media_type", "movie", "media_id", 5678, "favorite", false), "account/add_favourite.json");
 
         ResponseStatus responseStatus = getApiToTest().removeFavorite(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
@@ -111,18 +89,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testAddToWatchList() throws IOException, TmdbException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT + "/1234/watchlist?session_id=testSessionId";
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("media_type", mediaType.toString());
-        requestBody.put("media_id", mediaId);
-        requestBody.put("watchlist", true);
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String body = TestUtils.readTestFile("api_responses/account/add_to_watchlist.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.POST, "/3/account/1234/watchlist?session_id=testSessionId",
+            Map.of("media_type", "movie", "media_id", 5678, "watchlist", true), "account/add_to_watchlist.json");
 
         ResponseStatus responseStatus = getApiToTest().addToWatchList(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
@@ -137,18 +108,11 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
     public void testRemoveFromWatchList() throws IOException, TmdbException {
         Integer accountId = 1234;
         String sessionId = "testSessionId";
-        Integer mediaId = 1234;
+        Integer mediaId = 5678;
         TmdbAccount.MediaType mediaType = TmdbAccount.MediaType.MOVIE;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT + "/1234/watchlist?session_id=testSessionId";
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("media_type", mediaType.toString());
-        requestBody.put("media_id", mediaId);
-        requestBody.put("watchlist", false);
-        String jsonBody = JsonUtil.toJson(requestBody);
-
-        String body = TestUtils.readTestFile("api_responses/account/add_to_watchlist.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.POST, "/3/account/1234/watchlist?session_id=testSessionId",
+            Map.of("media_type", "movie", "media_id", 5678, "watchlist", false), "account/add_to_watchlist.json");
 
         ResponseStatus responseStatus = getApiToTest().removeFromWatchList(accountId, sessionId, mediaId, mediaType);
         assertNotNull(responseStatus);
@@ -167,10 +131,8 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         Integer page = 1;
         AccountSortBy sortBy = AccountSortBy.CREATED_AT_ASC;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT +
-            "/1234/favorite/movies?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc";
-        String body = TestUtils.readTestFile("api_responses/account/favourite_movies.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/favorite/movies?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc",
+            "account/favourite_movies.json");
 
         MovieResultsPage movieResultsPage = getApiToTest().getFavoriteMovies(accountId, sessionId, language, page, sortBy);
         assertNotNull(movieResultsPage);
@@ -192,10 +154,8 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         Integer page = 1;
         AccountSortBy sortBy = AccountSortBy.CREATED_AT_ASC;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT +
-            "/1234/favorite/tv?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc";
-        String body = TestUtils.readTestFile("api_responses/account/favourite_tv.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/favorite/tv?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc",
+            "account/favourite_tv.json");
 
         TvSeriesResultsPage tvSeriesResultsPage = getApiToTest().getFavoriteTv(accountId, sessionId, language, page, sortBy);
         assertNotNull(tvSeriesResultsPage);
@@ -211,9 +171,7 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         String sessionId = "testSessionId";
         Integer page = 1;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT + "/1234/lists?session_id=testSessionId&page=1";
-        String body = TestUtils.readTestFile("api_responses/account/lists.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/lists?session_id=testSessionId&page=1", "account/lists.json");
 
         MovieListResultsPage movieListResultsPage = getApiToTest().getLists(accountId, sessionId, page);
         assertNotNull(movieListResultsPage);
@@ -231,10 +189,8 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         Integer page = 1;
         AccountSortBy sortBy = AccountSortBy.CREATED_AT_ASC;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT +
-            "/1234/rated/movies?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc";
-        String body = TestUtils.readTestFile("api_responses/account/rated_movies.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/rated/movies?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc",
+            "account/rated_movies.json");
 
         RatedMovieResultsPage ratedMovieResultsPage = getApiToTest().getRatedMovies(accountId, sessionId, language, page, sortBy);
         assertNotNull(ratedMovieResultsPage);
@@ -256,10 +212,8 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         Integer page = 1;
         AccountSortBy sortBy = AccountSortBy.CREATED_AT_ASC;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT +
-            "/1234/rated/tv?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc";
-        String body = TestUtils.readTestFile("api_responses/account/rated_tv.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/rated/tv?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc",
+            "account/rated_tv.json");
 
         RatedTvSeriesResultsPage ratedTvSeriesResultsPage = getApiToTest().getRatedTvSeries(accountId, sessionId, language, page, sortBy);
         assertNotNull(ratedTvSeriesResultsPage);
@@ -277,10 +231,8 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         Integer page = 1;
         AccountSortBy sortBy = AccountSortBy.CREATED_AT_ASC;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT +
-            "/1234/rated/tv/episodes?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc";
-        String body = TestUtils.readTestFile("api_responses/account/rated_tv_episodes.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/rated/tv/episodes?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc",
+            "account/rated_tv_episodes.json");
 
         RatedTvEpisodeResultsPage ratedTvEpisodesResultsPage =
             getApiToTest().getRatedTvEpisodes(accountId, sessionId, language, page, sortBy);
@@ -299,10 +251,8 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         Integer page = 1;
         AccountSortBy sortBy = AccountSortBy.CREATED_AT_ASC;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT +
-            "/1234/watchlist/movies?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc";
-        String body = TestUtils.readTestFile("api_responses/account/watchlist_movies.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/watchlist/movies?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc",
+            "account/watchlist_movies.json");
 
         MovieResultsPage movieResultsPage = getApiToTest().getWatchListMovies(accountId, sessionId, language, page, sortBy);
         assertNotNull(movieResultsPage);
@@ -324,10 +274,8 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
         Integer page = 1;
         AccountSortBy sortBy = AccountSortBy.CREATED_AT_ASC;
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_ACCOUNT +
-            "/1234/watchlist/tv?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc";
-        String body = TestUtils.readTestFile("api_responses/account/watchlist_tv.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/account/1234/watchlist/tv?session_id=testSessionId&language=en&page=1&sort_by=created_at.asc",
+            "account/watchlist_tv.json");
 
         TvSeriesResultsPage tvSeriesResultsPage = getApiToTest().getWatchListTvSeries(accountId, sessionId, language, page, sortBy);
         assertNotNull(tvSeriesResultsPage);

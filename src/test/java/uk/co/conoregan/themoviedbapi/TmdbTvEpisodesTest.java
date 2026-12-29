@@ -1,12 +1,13 @@
 package uk.co.conoregan.themoviedbapi;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.core.AccountStates;
 import uk.co.conoregan.themoviedbapi.model.core.responses.ResponseStatus;
+import uk.co.conoregan.themoviedbapi.model.core.responses.TmdbResponseException;
 import uk.co.conoregan.themoviedbapi.model.core.video.VideoResults;
 import uk.co.conoregan.themoviedbapi.model.tv.core.ChangeResults;
 import uk.co.conoregan.themoviedbapi.model.tv.core.Translations;
@@ -18,19 +19,12 @@ import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
 import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
 import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 import uk.co.conoregan.themoviedbapi.tools.TmdbResponseCode;
 import uk.co.conoregan.themoviedbapi.tools.appendtoresponse.TvEpisodesAppendToResponse;
-import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbTvEpisodes.TMDB_METHOD_TV_EPISODE;
-import static uk.co.conoregan.themoviedbapi.TmdbTvSeasons.TMDB_METHOD_TV_SEASON;
-import static uk.co.conoregan.themoviedbapi.TmdbTvSeries.TMDB_METHOD_TV;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests for {@link TmdbTvEpisodes}.
@@ -46,10 +40,7 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetDetails() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/episode/1?language=en-US", "tv_episodes/details.json");
 
         TvEpisodeDb tvEpisode = getApiToTest().getDetails(123, 1, 1, "en-US");
         assertNotNull(tvEpisode);
@@ -73,15 +64,22 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetDetailsWithAppendToResponse() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/details_with_append_to_response.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1?language=en-US&append_to_response=account_states%2Ccredits%2Cexternal_ids%2Cimages%2Ctranslations%2Cvideos";
-
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet(
+            "/3/tv/123/season/1/episode/1?language=en-US&append_to_response=account_states%2Ccredits%2Cexternal_ids" +
+                "%2Cimages%2Ctranslations%2Cvideos",
+            "tv_episodes/details_with_append_to_response.json");
 
         TvEpisodeDb tvEpisode = getApiToTest().getDetails(123, 1, 1, "en-US", TvEpisodesAppendToResponse.values());
         assertNotNull(tvEpisode);
         TestUtils.validateAbstractJsonMappingFields(tvEpisode);
+    }
+
+    @Test
+    public void testGetDetailsUsesDistinctSeasonAndEpisodeNumbers() throws IOException {
+        // Both successful detail fixtures describe season 1, episode 1.
+        requests.expect(RequestType.GET, "/3/tv/123/season/1/episode/2", null, 401, "authentication/validate_key_unsuccessful.json");
+
+        assertThrows(TmdbResponseException.class, () -> getApiToTest().getDetails(123, 1, 2, null));
     }
 
     /**
@@ -89,12 +87,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetAccountStates() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/account_states.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/account_states";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/episode/2/account_states", "tv_episodes/account_states.json");
 
-        AccountStates accountStates = getApiToTest().getAccountStates(123, 1, 1, null, null);
+        AccountStates accountStates = getApiToTest().getAccountStates(123, 1, 2, null, null);
         assertNotNull(accountStates);
         TestUtils.validateAbstractJsonMappingFields(accountStates);
     }
@@ -104,9 +99,7 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetChanges() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/changes.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/" + TMDB_METHOD_TV_EPISODE + "/1/changes";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/episode/1/changes", "tv_episodes/changes.json");
 
         ChangeResults changeResults = getApiToTest().getChanges(1);
         assertNotNull(changeResults);
@@ -118,12 +111,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetCredits() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/credits.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/credits?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/episode/2/credits?language=en-US", "tv_episodes/credits.json");
 
-        EpisodeCredits credits = getApiToTest().getCredits(123, 1, 1, "en-US");
+        EpisodeCredits credits = getApiToTest().getCredits(123, 1, 2, "en-US");
         assertNotNull(credits);
         TestUtils.validateAbstractJsonMappingFields(credits);
     }
@@ -133,12 +123,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetExternalIds() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/external_ids.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/external_ids";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/episode/2/external_ids", "tv_episodes/external_ids.json");
 
-        ExternalIds externalIds = getApiToTest().getExternalIds(123, 1, 1);
+        ExternalIds externalIds = getApiToTest().getExternalIds(123, 1, 2);
         assertNotNull(externalIds);
         TestUtils.validateAbstractJsonMappingFields(externalIds);
     }
@@ -148,12 +135,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetImages() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/images.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/images?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/episode/2/images?language=en-US", "tv_episodes/images.json");
 
-        Images images = getApiToTest().getImages(123, 1, 1, "en-US");
+        Images images = getApiToTest().getImages(123, 1, 2, "en-US");
         assertNotNull(images);
         TestUtils.validateAbstractJsonMappingFields(images);
     }
@@ -163,12 +147,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetTranslations() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/translations.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/translations";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/episode/2/translations", "tv_episodes/translations.json");
 
-        Translations translations = getApiToTest().getTranslations(123, 1, 1);
+        Translations translations = getApiToTest().getTranslations(123, 1, 2);
         assertNotNull(translations);
         TestUtils.validateAbstractJsonMappingFields(translations);
     }
@@ -178,12 +159,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testGetVideos() throws IOException, TmdbException {
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/videos.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/videos?language=en-US";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/tv/123/season/1/episode/2/videos?language=en-US", "tv_episodes/videos.json");
 
-        VideoResults videoResults = getApiToTest().getVideos(123, 1, 1, "en-US");
+        VideoResults videoResults = getApiToTest().getVideos(123, 1, 2, "en-US");
         assertNotNull(videoResults);
         TestUtils.validateAbstractJsonMappingFields(videoResults);
     }
@@ -193,16 +171,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testAddRating() throws IOException, TmdbException {
-        HashMap<String, Object> requestBody = new HashMap<>();
-        requestBody.put("value", 2.1);
-        String jsonBody = JsonUtil.toJson(requestBody);
+        requests.expect(RequestType.POST, "/3/tv/123/season/1/episode/2/rating", Map.of("value", 2.1), "tv_episodes/add_rating.json");
 
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/rating";
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/add_rating.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.POST, jsonBody))).thenReturn(new TmdbResponse(200, body));
-
-        ResponseStatus responseStatus = getApiToTest().addRating(123, 1, 1, null, null, 2.1);
+        ResponseStatus responseStatus = getApiToTest().addRating(123, 1, 2, null, null, 2.1);
         assertNotNull(responseStatus);
         TestUtils.validateAbstractJsonMappingFields(responseStatus);
         assertEquals(TmdbResponseCode.SUCCESS, responseStatus.getStatusCode());
@@ -213,12 +184,9 @@ public class TmdbTvEpisodesTest extends AbstractTmdbApiTest<TmdbTvEpisodes> {
      */
     @Test
     public void testDeleteRating() throws IOException, TmdbException {
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_TV + "/123/" + TMDB_METHOD_TV_SEASON + "/1/" + TMDB_METHOD_TV_EPISODE +
-            "/1/rating";
-        String body = TestUtils.readTestFile("api_responses/tv_episodes/delete_rating.json");
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.DELETE))).thenReturn(new TmdbResponse(200, body));
+        requests.expect(RequestType.DELETE, "/3/tv/123/season/1/episode/2/rating", null, "tv_episodes/delete_rating.json");
 
-        ResponseStatus responseStatus = getApiToTest().deleteRating(123, 1, 1, null, null);
+        ResponseStatus responseStatus = getApiToTest().deleteRating(123, 1, 2, null, null);
         assertNotNull(responseStatus);
         TestUtils.validateAbstractJsonMappingFields(responseStatus);
         assertEquals(TmdbResponseCode.ITEM_DELETED, responseStatus.getStatusCode());

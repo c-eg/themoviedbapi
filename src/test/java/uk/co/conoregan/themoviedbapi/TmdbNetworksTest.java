@@ -7,15 +7,9 @@ import uk.co.conoregan.themoviedbapi.model.core.image.ImageResults;
 import uk.co.conoregan.themoviedbapi.model.networks.AlternativeNamesResults;
 import uk.co.conoregan.themoviedbapi.model.networks.Network;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
-import uk.co.conoregan.themoviedbapi.tools.TmdbResponse;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-import static uk.co.conoregan.themoviedbapi.TmdbNetworks.TMDB_METHOD_NETWORK;
-import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
 
 /**
  * Tests for {@link TmdbNetworks}.
@@ -31,9 +25,7 @@ public class TmdbNetworksTest extends AbstractTmdbApiTest<TmdbNetworks> {
      */
     @Test
     public void testGetMovieChangesList() throws TmdbException, IOException {
-        String body = TestUtils.readTestFile("api_responses/networks/details.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_NETWORK + "/1";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/network/1", "networks/details.json");
 
         Network network = getApiToTest().getDetails(1);
         assertNotNull(network);
@@ -45,9 +37,7 @@ public class TmdbNetworksTest extends AbstractTmdbApiTest<TmdbNetworks> {
      */
     @Test
     public void testGetAlternativeNames() throws TmdbException, IOException {
-        String body = TestUtils.readTestFile("api_responses/networks/alternative_names.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_NETWORK + "/1/alternative_names";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/network/1/alternative_names", "networks/alternative_names.json");
 
         AlternativeNamesResults alternativeNamesResults = getApiToTest().getAlternativeNames(1);
         assertNotNull(alternativeNamesResults);
@@ -59,9 +49,7 @@ public class TmdbNetworksTest extends AbstractTmdbApiTest<TmdbNetworks> {
      */
     @Test
     public void testGetImages() throws TmdbException, IOException {
-        String body = TestUtils.readTestFile("api_responses/networks/images.json");
-        String url = TMDB_API_BASE_URL + TMDB_METHOD_NETWORK + "/1/images";
-        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+        requests.expectGet("/3/network/1/images", "networks/images.json");
 
         ImageResults imageResults = getApiToTest().getImages(1);
         assertNotNull(imageResults);
