@@ -5,6 +5,7 @@ import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.core.popularperson.PopularPersonResultsPage;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
+import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
 import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
@@ -35,6 +36,10 @@ public class TmdbPeopleListsTest extends AbstractTmdbApiTest<TmdbPeopleLists> {
 
         PopularPersonResultsPage popularPersonResultsPage = getApiToTest().getPopular("en-US", 1);
         assertNotNull(popularPersonResultsPage);
-        TestUtils.validateAbstractJsonMappingFields(popularPersonResultsPage);
+        ValidatorConfig config = ValidatorConfig.forPeopleWithTvCredits(
+            "$.results[1].knownFor[0]", "$.results[5].knownFor[0]", "$.results[8].knownFor[1]", "$.results[8].knownFor[2]",
+            "$.results[17].knownFor[0]", "$.results[18].knownFor[2]", "$.results[19].knownFor[0]"
+        );
+        TestUtils.validateAbstractJsonMappingFields(popularPersonResultsPage, config);
     }
 }

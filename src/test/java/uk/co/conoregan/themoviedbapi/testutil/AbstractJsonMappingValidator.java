@@ -3,9 +3,11 @@ package uk.co.conoregan.themoviedbapi.testutil;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
 import uk.co.conoregan.themoviedbapi.model.core.AbstractJsonMapping;
 
@@ -20,7 +22,7 @@ public class AbstractJsonMappingValidator {
     private final List<String> nullContainingCollection = new ArrayList<>();
     private final List<String> emptyMaps = new ArrayList<>();
     private final List<String> nullContainingMaps = new ArrayList<>();
-    private final Map<String, Map<String, Object>> newItems = new HashMap<>();
+    private final Set<String> unknownFields = new LinkedHashSet<>();
 
     private final ValidatorConfig validatorConfig;
 
@@ -42,25 +44,20 @@ public class AbstractJsonMappingValidator {
     public AbstractJsonMappingValidator(AbstractJsonMapping objectToCheck, ValidatorConfig validatorConfig) {
         this.validatorConfig = validatorConfig;
 
-        try {
-            processFields(objectToCheck, objectToCheck.getClass().getName());
-        }
-        catch (IllegalAccessException exception) {
-            throw new RuntimeException(exception);
-        }
+        collectUnknownFields("$", objectToCheck);
+        visitFields(objectToCheck, objectToCheck.getClass().getName(), this::checkFixtureField);
     }
 
     /**
-     * Validates the object for: null fields, empty collections, collections containing null, empty maps, maps containing null,
-     * and new items.
+     * Checks every mapped object for unknown fields, then checks the fixture's null and empty field expectations.
      */
     public void validateAll() {
+        validateUnknownFields();
         validateNullFields();
         validateEmptyCollections();
         validateNullContainingCollections();
         validateEmptyMaps();
         validateNullContainingMaps();
-        validateNewItems();
     }
 
     private void validateFields(List<String> fieldsToValidate, List<String> fieldsToIgnore, String errorMessage) {
@@ -110,60 +107,82 @@ public class AbstractJsonMappingValidator {
         );
     }
 
-    private void validateNewItems() {
-        List<String> newItemsList = newItems.entrySet().stream()
-            .map(entry -> "%s: %s".formatted(entry.getKey(), entry.getValue()))
-            .toList();
-        assertTrue(newItemsList.isEmpty(), "New items found: %s".formatted(newItemsList));
+    private void validateUnknownFields() {
+        Set<String> unexpected = new LinkedHashSet<>(unknownFields);
+        unexpected.removeAll(validatorConfig.getExpectedUnknownFields());
+        assertTrue(unexpected.isEmpty(), () -> "Unknown JSON fields: " + unexpected);
+
+        Set<String> missing = new LinkedHashSet<>(validatorConfig.getExpectedUnknownFields());
+        missing.removeAll(unknownFields);
+        assertTrue(missing.isEmpty(), () -> "Expected unmapped fields missing: " + missing);
     }
 
-    private void processFields(AbstractJsonMapping objectToCheck, String fieldName) throws IllegalAccessException {
-        Map<String, Object> newItems = objectToCheck.getNewItems();
-        if (!newItems.isEmpty()) {
-            this.newItems.put(fieldName, newItems);
+    private void collectUnknownFields(String path, Object value) {
+        if (value instanceof AbstractJsonMapping mapping) {
+            for (String name : mapping.getNewItems().keySet()) {
+                unknownFields.add(path + "." + name);
+            }
+            visitFields(mapping, path, this::collectUnknownFields);
         }
+        else if (value instanceof Collection<?> collection) {
+            int index = 0;
+            for (Object item : collection) {
+                collectUnknownFields(path + "[" + index + "]", item);
+                index++;
+            }
+        }
+        else if (value instanceof Map<?, ?> map) {
+            map.forEach((key, item) -> collectUnknownFields(path + "[" + key + "]", item));
+        }
+    }
 
-        Class<?> clazz = objectToCheck.getClass();
-        while (clazz != null && clazz != AbstractJsonMapping.class) {
+    // Fixtures describe the first item in each collection. Later items can legitimately omit optional data.
+    private void checkFixtureField(String fieldName, Object value) {
+        if (value == null) {
+            nullFields.add(fieldName);
+        }
+        else if (value instanceof AbstractJsonMapping mapping) {
+            visitFields(mapping, fieldName, this::checkFixtureField);
+        }
+        else if (value instanceof Collection<?> collection) {
+            if (collection.isEmpty()) {
+                emptyCollections.add(fieldName);
+            }
+            else {
+                Object sample = collection.iterator().next();
+                if (sample == null) {
+                    nullContainingCollection.add(fieldName);
+                }
+                else if (sample instanceof AbstractJsonMapping mapping) {
+                    visitFields(mapping, fieldName, this::checkFixtureField);
+                }
+            }
+        }
+        else if (value instanceof Map<?, ?> map) {
+            if (map.isEmpty()) {
+                emptyMaps.add(fieldName);
+            }
+            for (Object item : map.values()) {
+                if (item == null) {
+                    nullContainingMaps.add(fieldName);
+                }
+                else if (item instanceof AbstractJsonMapping mapping) {
+                    visitFields(mapping, fieldName, this::checkFixtureField);
+                }
+            }
+        }
+    }
+
+    private static void visitFields(AbstractJsonMapping mapping, String path, BiConsumer<String, Object> visitor) {
+        Class<?> clazz = mapping.getClass();
+        while (clazz != AbstractJsonMapping.class) {
             for (Field field : clazz.getDeclaredFields()) {
                 field.setAccessible(true);
-
-                String newFieldName = fieldName + "." + field.getName();
-                Object fieldValue = field.get(objectToCheck);
-                if (fieldValue == null) {
-                    nullFields.add(newFieldName);
+                try {
+                    visitor.accept(path + "." + field.getName(), field.get(mapping));
                 }
-                else if (fieldValue instanceof AbstractJsonMapping abstractJsonMapping) {
-                    processFields(abstractJsonMapping, newFieldName);
-                }
-                else if (fieldValue instanceof Collection<?> collection) {
-                    if (collection.isEmpty()) {
-                        emptyCollections.add(newFieldName);
-                    }
-                    else {
-                        Object item = collection.iterator().next();
-                        if (item == null) {
-                            nullContainingCollection.add(newFieldName);
-                        }
-                        else if (item instanceof AbstractJsonMapping abstractJsonMapping) {
-                            processFields(abstractJsonMapping, newFieldName);
-                        }
-                    }
-                }
-                else if (fieldValue instanceof Map<?, ?> map) {
-                    if (map.isEmpty()) {
-                        emptyMaps.add(newFieldName);
-                    }
-                    else {
-                        for (Map.Entry<?, ?> entry : map.entrySet()) {
-                            if (entry.getValue() == null) {
-                                nullContainingMaps.add(newFieldName);
-                            }
-                            else if (entry.getValue() instanceof AbstractJsonMapping abstractJsonMapping) {
-                                processFields(abstractJsonMapping, newFieldName);
-                            }
-                        }
-                    }
+                catch (IllegalAccessException exception) {
+                    throw new IllegalStateException("Cannot inspect " + field, exception);
                 }
             }
 

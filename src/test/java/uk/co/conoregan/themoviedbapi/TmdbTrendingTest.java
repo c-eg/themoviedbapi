@@ -79,7 +79,8 @@ public class TmdbTrendingTest extends AbstractTmdbApiTest<TmdbTrending> {
 
         PopularPersonResultsPage peopleResults = getApiToTest().getPeople(TimeWindow.WEEK, "en-US");
         assertNotNull(peopleResults);
-        TestUtils.validateAbstractJsonMappingFields(peopleResults);
+        ValidatorConfig config = ValidatorConfig.forPeopleWithTvCredits("$.results[3].knownFor[0]", "$.results[19].knownFor[0]");
+        TestUtils.validateAbstractJsonMappingFields(peopleResults, config);
     }
 
     /**

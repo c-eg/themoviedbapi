@@ -1,0 +1,80 @@
+package uk.co.conoregan.themoviedbapi.testutil;
+
+import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.junit.jupiter.api.Test;
+import uk.co.conoregan.themoviedbapi.model.certifications.CertificationResults;
+import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
+import uk.co.conoregan.themoviedbapi.model.core.multi.MultiResultsPage;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static uk.co.conoregan.themoviedbapi.util.JsonUtil.OBJECT_MAPPER;
+
+/**
+ * Tests response validation through the same helper used by the API tests.
+ */
+class AbstractJsonMappingValidatorTest {
+    @Test
+    void reportsUnknownFieldOnSecondDiscoverMovie() throws IOException {
+        JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/discover/movies.json"));
+        ((ObjectNode) response.at("/results/1")).put("unexpected_movie_field", true);
+        MovieResultsPage movies = OBJECT_MAPPER.treeToValue(response, MovieResultsPage.class);
+        assertEquals(20, movies.getResults().size());
+
+        ValidatorConfig config = ValidatorConfig.builder()
+            .emptyCollectionFieldsToIgnore(List.of(MovieResultsPage.class.getName() + ".results.originCountry"))
+            .build();
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(movies, config));
+        assertTrue(failure.getMessage().contains("results[1].unexpected_movie_field"), failure::getMessage);
+    }
+
+    @Test
+    void onlyTheSampleMovieMustHaveAllFixtureFields() throws IOException {
+        JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/discover/movies.json"));
+        ((ObjectNode) response.at("/results/1")).remove(List.of("poster_path", "genre_ids"));
+        MovieResultsPage movies = OBJECT_MAPPER.treeToValue(response, MovieResultsPage.class);
+        ValidatorConfig config = ValidatorConfig.builder()
+            .emptyCollectionFieldsToIgnore(List.of(MovieResultsPage.class.getName() + ".results.originCountry"))
+            .build();
+        TestUtils.validateAbstractJsonMappingFields(movies, config);
+
+        Collections.swap(movies.getResults(), 0, 1);
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(movies, config));
+        assertTrue(failure.getMessage().contains("results.posterPath"), failure::getMessage);
+    }
+
+    @Test
+    void reportsBothMovieAndNestedPersonFieldsInMixedSearchResults() throws IOException {
+        JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/search/multi.json"));
+        ((ObjectNode) response.at("/results/1")).put("unexpected_movie_field", true);
+        ((ObjectNode) response.at("/results/3/known_for/2")).put("unexpected_credit_field", true);
+        MultiResultsPage results = OBJECT_MAPPER.treeToValue(response, MultiResultsPage.class);
+
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(results));
+        assertTrue(failure.getMessage().contains("results[1].unexpected_movie_field"), failure::getMessage);
+        assertTrue(failure.getMessage().contains("results[3].knownFor[2].unexpected_credit_field"), failure::getMessage);
+    }
+
+    @Test
+    void expectedUnknownFieldOnlyAppliesToTheSpecifiedMapEntryAndIndex() throws IOException {
+        JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/certifications/movie.json"));
+        ((ObjectNode) response.at("/certifications/AU/1")).put("extra", true);
+        ((ObjectNode) response.at("/certifications/GB/1")).put("extra", true);
+        CertificationResults results = OBJECT_MAPPER.treeToValue(response, CertificationResults.class);
+        ValidatorConfig config = ValidatorConfig.builder()
+            .expectedUnknownFields(Set.of("$.certifications[AU][1].extra"))
+            .build();
+
+        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(results, config));
+        assertTrue(failure.getMessage().contains("certifications[GB][1].extra"), failure::getMessage);
+        assertFalse(failure.getMessage().contains("certifications[AU][1].extra"), failure::getMessage);
+    }
+}

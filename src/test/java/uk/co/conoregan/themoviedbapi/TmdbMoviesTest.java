@@ -33,6 +33,7 @@ import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 import static uk.co.conoregan.themoviedbapi.TmdbMovies.TMDB_METHOD_MOVIE;
 import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
@@ -57,6 +58,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
 
         MovieDb movie = getApiToTest().getDetails(123, "en-US");
         assertNotNull(movie);
+        assertNull(movie.getImages());
 
         ValidatorConfig validatorConfig = ValidatorConfig.builder()
             .nullFieldsToIgnore(List.of(
@@ -93,6 +95,9 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
 
         MovieDb movie = getApiToTest().getDetails(123, "en-US", MovieAppendToResponse.values());
         assertNotNull(movie);
+        Images images = movie.getImages();
+        assertNotNull(images);
+        assertEquals("/r3pPehX4ik8NLYPpbDRAh0YRtMb.jpg", images.getPosters().get(0).getFilePath());
 
         // origin_country is only returned by the details endpoint, not in nested results or other endpoints
         ValidatorConfig validatorConfig = ValidatorConfig.builder()

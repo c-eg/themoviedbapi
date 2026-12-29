@@ -2,6 +2,7 @@ package uk.co.conoregan.themoviedbapi;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.core.video.VideoResults;
@@ -122,7 +123,25 @@ public class TmdbTvSeasonsTest extends AbstractTmdbApiTest<TmdbTvSeasons> {
 
         ChangeResults changes = getApiToTest().getChanges(123, null, null, 1);
         assertNotNull(changes);
-        TestUtils.validateAbstractJsonMappingFields(changes);
+        // Season ChangeItem leaves the previous value and language in getNewItems().
+        ValidatorConfig config = ValidatorConfig.builder()
+            .expectedUnknownFields(Set.of(
+                "$.changedItems[1].items[0].original_value",
+                "$.changedItems[1].items[1].original_value",
+                "$.changedItems[1].items[2].original_value",
+                "$.changedItems[1].items[3].original_value",
+                "$.changedItems[2].items[0].iso_639_1",
+                "$.changedItems[2].items[1].iso_639_1",
+                "$.changedItems[2].items[1].original_value",
+                "$.changedItems[2].items[2].iso_639_1",
+                "$.changedItems[2].items[3].iso_639_1",
+                "$.changedItems[2].items[3].original_value",
+                "$.changedItems[3].items[0].iso_639_1",
+                "$.changedItems[3].items[1].iso_639_1",
+                "$.changedItems[3].items[1].original_value"
+            ))
+            .build();
+        TestUtils.validateAbstractJsonMappingFields(changes, config);
     }
 
     /**
