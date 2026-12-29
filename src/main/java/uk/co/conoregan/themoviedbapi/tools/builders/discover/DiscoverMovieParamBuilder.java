@@ -129,19 +129,27 @@ public class DiscoverMovieParamBuilder extends DiscoverParamBuilder<DiscoverMovi
     }
 
     public DiscoverMovieParamBuilder withCast(List<Integer> castIds, boolean orQuery) {
-        return putIds(PARAM_WITH_CAST, castIds, orQuery, "Cast");
+        String query = joinIds(castIds, orQuery, "Cast");
+        getParams().put(PARAM_WITH_CAST, query);
+        return me();
     }
 
     public DiscoverMovieParamBuilder withCrew(List<Integer> crewIds, boolean orQuery) {
-        return putIds(PARAM_WITH_CREW, crewIds, orQuery, "crewIds");
+        String query = joinIds(crewIds, orQuery, "crewIds");
+        getParams().put(PARAM_WITH_CREW, query);
+        return me();
     }
 
     public DiscoverMovieParamBuilder withPeople(List<Integer> peopleIds, boolean orQuery) {
-        return putIds(PARAM_WITH_PEOPLE, peopleIds, orQuery, "peopleIds");
+        String query = joinIds(peopleIds, orQuery, "peopleIds");
+        getParams().put(PARAM_WITH_PEOPLE, query);
+        return me();
     }
 
     public DiscoverMovieParamBuilder withReleaseType(List<Integer> releaseTypeIds, boolean orQuery) {
-        return putIds(PARAM_WITH_RELEASE_TYPE, releaseTypeIds, orQuery, "releaseTypeIds");
+        String query = joinIds(releaseTypeIds, orQuery, "releaseTypeIds");
+        getParams().put(PARAM_WITH_RELEASE_TYPE, query);
+        return me();
     }
 
     public DiscoverMovieParamBuilder year(int year) {

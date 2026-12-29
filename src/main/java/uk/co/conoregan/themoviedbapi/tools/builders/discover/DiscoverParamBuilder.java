@@ -93,23 +93,28 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T voteAverageGte(double voteAverageGte) {
-        return putNonNegative(PARAM_VOTE_AVERAGE_GTE, voteAverageGte, NEGATIVE_VOTE_AVERAGE);
+        params.put(PARAM_VOTE_AVERAGE_GTE, nonNegative(voteAverageGte, NEGATIVE_VOTE_AVERAGE));
+        return me();
     }
 
     public T voteAverageLte(double voteAverageLte) {
-        return putNonNegative(PARAM_VOTE_AVERAGE_LTE, voteAverageLte, NEGATIVE_VOTE_AVERAGE);
+        params.put(PARAM_VOTE_AVERAGE_LTE, nonNegative(voteAverageLte, NEGATIVE_VOTE_AVERAGE));
+        return me();
     }
 
     public T voteCountGte(double voteCountGte) {
-        return putNonNegative(PARAM_VOTE_COUNT_GTE, voteCountGte, NEGATIVE_VOTE_COUNT);
+        params.put(PARAM_VOTE_COUNT_GTE, nonNegative(voteCountGte, NEGATIVE_VOTE_COUNT));
+        return me();
     }
 
     public T voteCountLte(double voteCountLte) {
-        return putNonNegative(PARAM_VOTE_COUNT_LTE, voteCountLte, NEGATIVE_VOTE_COUNT);
+        params.put(PARAM_VOTE_COUNT_LTE, nonNegative(voteCountLte, NEGATIVE_VOTE_COUNT));
+        return me();
     }
 
     public T withWatchMonetizationTypes(List<String> withWatchMonetizationTypes, boolean orQuery) {
-        return putStrings(PARAM_WATCH_MONETIZATION_TYPES, withWatchMonetizationTypes, orQuery, "Watch monetization types");
+        params.put(PARAM_WATCH_MONETIZATION_TYPES, joinStrings(withWatchMonetizationTypes, orQuery, "Watch monetization types"));
+        return me();
     }
 
     public T watchRegion(String watchRegion) {
@@ -122,31 +127,38 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withoutCompanies(List<Integer> companies) {
-        return putIds(PARAM_WITHOUT_COMPANIES, companies, false, "Without companies");
+        params.put(PARAM_WITHOUT_COMPANIES, joinIds(companies, false, "Without companies"));
+        return me();
     }
 
     public T withoutGenres(List<Integer> genres) {
-        return putIds(PARAM_WITHOUT_GENRES, genres, false, "Without genres");
+        params.put(PARAM_WITHOUT_GENRES, joinIds(genres, false, "Without genres"));
+        return me();
     }
 
     public T withoutKeywords(List<String> keywords) {
-        return putStrings(PARAM_WITHOUT_KEYWORDS, keywords, false, "Without keywords");
+        params.put(PARAM_WITHOUT_KEYWORDS, joinStrings(keywords, false, "Without keywords"));
+        return me();
     }
 
     public T withoutWatchProviders(List<Integer> watchProviders) {
-        return putIds(PARAM_WITHOUT_WATCH_PROVIDERS, watchProviders, false, "Without watch providers");
+        params.put(PARAM_WITHOUT_WATCH_PROVIDERS, joinIds(watchProviders, false, "Without watch providers"));
+        return me();
     }
 
     public T withCompanies(List<Integer> companyIds, boolean orQuery) {
-        return putIds(PARAM_WITH_COMPANIES, companyIds, orQuery, "With companies");
+        params.put(PARAM_WITH_COMPANIES, joinIds(companyIds, orQuery, "With companies"));
+        return me();
     }
 
     public T withGenres(List<Integer> genreIds, boolean orQuery) {
-        return putIds(PARAM_WITH_GENRES, genreIds, orQuery, "With genres");
+        params.put(PARAM_WITH_GENRES, joinIds(genreIds, orQuery, "With genres"));
+        return me();
     }
 
     public T withKeywords(List<Integer> keywordIds, boolean orQuery) {
-        return putIds(PARAM_WITH_KEYWORDS, keywordIds, orQuery, "With keywords");
+        params.put(PARAM_WITH_KEYWORDS, joinIds(keywordIds, orQuery, "With keywords"));
+        return me();
     }
 
     public T withOriginCountry(String originCountry) {
@@ -159,37 +171,36 @@ public abstract class DiscoverParamBuilder<T extends DiscoverParamBuilder<T>> im
     }
 
     public T withRuntimeGte(int runtimeGte) {
-        return putNonNegative(PARAM_WITH_RUNTIME_GTE, runtimeGte, NEGATIVE_RUNTIME);
+        params.put(PARAM_WITH_RUNTIME_GTE, nonNegative(runtimeGte, NEGATIVE_RUNTIME));
+        return me();
     }
 
     public T withRuntimeLte(int runtimeLte) {
-        return putNonNegative(PARAM_WITH_RUNTIME_LTE, runtimeLte, NEGATIVE_RUNTIME);
+        params.put(PARAM_WITH_RUNTIME_LTE, nonNegative(runtimeLte, NEGATIVE_RUNTIME));
+        return me();
     }
 
     public T withWatchProviders(List<Integer> watchProviderIds, boolean orQuery) {
-        return putIds(PARAM_WITH_WATCH_PROVIDERS, watchProviderIds, orQuery, "With watch providers");
+        params.put(PARAM_WITH_WATCH_PROVIDERS, joinIds(watchProviderIds, orQuery, "With watch providers"));
+        return me();
     }
 
-    final T putNonNegative(String key, Number value, String errorMessage) {
+    static String nonNegative(Number value, String errorMessage) {
         if (value.doubleValue() < 0) {
             throw new IllegalArgumentException(errorMessage);
         }
 
-        params.put(key, value.toString());
-        return me();
+        return value.toString();
     }
 
-    final T putIds(String key, List<Integer> ids, boolean orQuery, String label) {
+    static String joinIds(List<Integer> ids, boolean orQuery, String label) {
         requireNonEmpty(ids, label);
-        String query = ids.stream().map(Object::toString).collect(Collectors.joining(delimiter(orQuery)));
-        params.put(key, query);
-        return me();
+        return ids.stream().map(Object::toString).collect(Collectors.joining(delimiter(orQuery)));
     }
 
-    private T putStrings(String key, List<String> values, boolean orQuery, String label) {
+    private static String joinStrings(List<String> values, boolean orQuery, String label) {
         requireNonEmpty(values, label);
-        params.put(key, String.join(delimiter(orQuery), values));
-        return me();
+        return String.join(delimiter(orQuery), values);
     }
 
     private static void requireNonEmpty(List<?> values, String label) {

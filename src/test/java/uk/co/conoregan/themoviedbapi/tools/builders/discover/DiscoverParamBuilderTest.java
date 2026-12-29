@@ -1,6 +1,7 @@
 package uk.co.conoregan.themoviedbapi.tools.builders.discover;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -85,6 +86,27 @@ class DiscoverParamBuilderTest {
             "with_genres", "12|28", "without_genres", "14,53", "without_companies", "13,11",
             "without_keywords", "space travel,aliens", "without_watch_providers", "8,9"
         ), builder.getParameterMap());
+    }
+
+    @Test
+    void tvFiltersRespectACustomParameterMap() {
+        DiscoverTvParamBuilder tv = new DiscoverTvParamBuilder() {
+            private final Map<String, String> filters = new HashMap<>();
+
+            @Override
+            protected Map<String, String> getParams() {
+                return filters;
+            }
+
+            @Override
+            public Map<String, String> getParameterMap() {
+                return filters;
+            }
+        };
+
+        tv.withNetworks(8).withType(List.of(1, 2), true);
+
+        assertEquals(Map.of("with_networks", "8", "with_type", "1|2"), tv.getParameterMap());
     }
 
     @Test
