@@ -73,6 +73,22 @@ class DiscoverParamBuilderTest {
         ), builder.getParameterMap());
     }
 
+    @ParameterizedTest
+    @CsvSource({"true, '2|1'", "false, '2,1'"})
+    void movieAndTvListsRespectTheRequestedOperator(boolean orQuery, String expected) {
+        List<Integer> ids = List.of(2, 1);
+        DiscoverMovieParamBuilder movie = new DiscoverMovieParamBuilder()
+            .withCast(ids, orQuery).withCrew(ids, orQuery)
+            .withPeople(ids, orQuery).withReleaseType(ids, orQuery);
+        DiscoverTvParamBuilder tv = new DiscoverTvParamBuilder()
+            .withStatus(ids, orQuery).withType(ids, orQuery);
+
+        assertEquals(Map.of(
+            "with_cast", expected, "with_crew", expected, "with_people", expected, "with_release_type", expected
+        ), movie.getParameterMap());
+        assertEquals(Map.of("with_status", expected, "with_type", expected), tv.getParameterMap());
+    }
+
     @Test
     void exclusionsUseCommasEvenAlongsideOrFilters() {
         DiscoverTvParamBuilder builder = new DiscoverTvParamBuilder()

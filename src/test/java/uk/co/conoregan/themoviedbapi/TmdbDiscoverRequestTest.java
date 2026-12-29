@@ -3,7 +3,6 @@ package uk.co.conoregan.themoviedbapi;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -18,6 +17,7 @@ import uk.co.conoregan.themoviedbapi.tools.builders.discover.DiscoverTvParamBuil
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TmdbDiscoverRequestTest {
     private TmdbRequest request;
@@ -75,11 +75,11 @@ class TmdbDiscoverRequestTest {
         URI uri = URI.create(request.url());
         assertEquals(path, uri.getPath());
 
-        Map<String, String> params = Arrays.stream(uri.getRawQuery().split("&"))
+        List<String> pairs = List.of(uri.getRawQuery().split("&"));
+        assertTrue(pairs.contains("with_genres=" + encodedGenres), uri::getRawQuery);
+        Map<String, String> params = pairs.stream()
             .map(pair -> pair.split("=", 2))
-            .collect(Collectors.toMap(pair -> pair[0], pair -> pair[1]));
-        assertEquals(encodedGenres, params.get("with_genres"));
-        params.replaceAll((key, value) -> URLDecoder.decode(value, StandardCharsets.UTF_8));
+            .collect(Collectors.toMap(pair -> pair[0], pair -> URLDecoder.decode(pair[1], StandardCharsets.UTF_8)));
         assertEquals(expected, params);
     }
 }
