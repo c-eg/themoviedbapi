@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
 import uk.co.conoregan.themoviedbapi.model.core.TvSeriesResultsPage;
 import uk.co.conoregan.themoviedbapi.testutil.TestUtils;
-import uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig;
 import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 import uk.co.conoregan.themoviedbapi.tools.TmdbRequest;
@@ -44,7 +43,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
 
         MovieResultsPage movieResultsPage = getApiToTest().getMovie(discoverMovieParamBuilder);
         assertNotNull(movieResultsPage);
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, FixtureExpectations.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**
@@ -58,7 +57,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
 
         MovieResultsPage movieResultsPage = getApiToTest().getMovie(null);
         assertNotNull(movieResultsPage);
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, FixtureExpectations.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**

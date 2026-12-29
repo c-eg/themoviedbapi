@@ -61,7 +61,7 @@ public class TmdbTrendingTest extends AbstractTmdbApiTest<TmdbTrending> {
 
         MovieResultsPage movieResults = getApiToTest().getMovies(TimeWindow.WEEK, "en-US");
         assertNotNull(movieResults);
-        TestUtils.validateAbstractJsonMappingFields(movieResults, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
+        TestUtils.validateAbstractJsonMappingFields(movieResults, FixtureExpectations.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**
@@ -75,7 +75,7 @@ public class TmdbTrendingTest extends AbstractTmdbApiTest<TmdbTrending> {
 
         PopularPersonResultsPage peopleResults = getApiToTest().getPeople(TimeWindow.WEEK, "en-US");
         assertNotNull(peopleResults);
-        ValidatorConfig config = ValidatorConfig.forPeopleWithTvCredits("$.results[3].knownFor[0]", "$.results[19].knownFor[0]");
+        ValidatorConfig config = FixtureExpectations.peopleWithTvCredits("$.results[3].knownFor[0]", "$.results[19].knownFor[0]");
         TestUtils.validateAbstractJsonMappingFields(peopleResults, config);
     }
 

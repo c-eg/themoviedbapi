@@ -241,7 +241,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
 
         MovieResultsPage recommendations = getApiToTest().getRecommendations(123, "en-US", 1);
         assertNotNull(recommendations);
-        TestUtils.validateAbstractJsonMappingFields(recommendations, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
+        TestUtils.validateAbstractJsonMappingFields(recommendations, FixtureExpectations.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**
@@ -283,7 +283,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
 
         MovieResultsPage similar = getApiToTest().getSimilar(123, "en-US", null);
         assertNotNull(similar);
-        TestUtils.validateAbstractJsonMappingFields(similar, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
+        TestUtils.validateAbstractJsonMappingFields(similar, FixtureExpectations.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**

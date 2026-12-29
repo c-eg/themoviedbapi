@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY;
+import static uk.co.conoregan.themoviedbapi.FixtureExpectations.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY;
 import static uk.co.conoregan.themoviedbapi.util.JsonUtil.OBJECT_MAPPER;
 
 /**

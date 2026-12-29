@@ -90,7 +90,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
 
         MovieResultsPage movieResultsPage = getApiToTest().searchMovie("batman", null, "en-US", null, null, null, null);
         assertNotNull(movieResultsPage);
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, FixtureExpectations.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**

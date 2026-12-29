@@ -36,7 +36,7 @@ public class TmdbPeopleListsTest extends AbstractTmdbApiTest<TmdbPeopleLists> {
 
         PopularPersonResultsPage popularPersonResultsPage = getApiToTest().getPopular("en-US", 1);
         assertNotNull(popularPersonResultsPage);
-        ValidatorConfig config = ValidatorConfig.forPeopleWithTvCredits(
+        ValidatorConfig config = FixtureExpectations.peopleWithTvCredits(
             "$.results[1].knownFor[0]", "$.results[5].knownFor[0]", "$.results[8].knownFor[1]", "$.results[8].knownFor[2]",
             "$.results[17].knownFor[0]", "$.results[18].knownFor[2]", "$.results[19].knownFor[0]"
         );
