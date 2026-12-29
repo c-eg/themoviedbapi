@@ -1,7 +1,5 @@
 package uk.co.conoregan.themoviedbapi;
 
-import java.util.HashMap;
-
 import uk.co.conoregan.themoviedbapi.model.core.AccountStates;
 import uk.co.conoregan.themoviedbapi.model.core.responses.ResponseStatus;
 import uk.co.conoregan.themoviedbapi.model.core.video.VideoResults;
@@ -12,11 +10,9 @@ import uk.co.conoregan.themoviedbapi.model.tv.episode.ExternalIds;
 import uk.co.conoregan.themoviedbapi.model.tv.episode.Images;
 import uk.co.conoregan.themoviedbapi.model.tv.episode.TvEpisodeDb;
 import uk.co.conoregan.themoviedbapi.tools.ApiUrl;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbApiClient;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 import uk.co.conoregan.themoviedbapi.tools.appendtoresponse.TvEpisodesAppendToResponse;
-import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 import static uk.co.conoregan.themoviedbapi.TmdbTvSeasons.TMDB_METHOD_TV_SEASON;
 import static uk.co.conoregan.themoviedbapi.TmdbTvSeries.TMDB_METHOD_TV;
@@ -204,20 +200,7 @@ public class TmdbTvEpisodes {
      */
     public ResponseStatus addRating(int seriesId, int seasonNumber, int episodeNumber, String guestSessionId, String sessionId,
                                     double rating) throws TmdbException {
-        if (rating < 0 || rating > 10) {
-            throw new IllegalArgumentException("Rating must be: 0 < rating <= 10");
-        }
-
-        ApiUrl apiUrl = new ApiUrl(
-            TMDB_METHOD_TV, seriesId, TMDB_METHOD_TV_SEASON, seasonNumber, TMDB_METHOD_TV_EPISODE, episodeNumber, "rating")
-            .addQueryParam("session_id", sessionId)
-            .addQueryParam("guest_session_id", guestSessionId);
-
-        HashMap<String, Object> body = new HashMap<>();
-        body.put("value", rating);
-
-        String jsonBody = JsonUtil.toJson(body);
-        return tmdbApiClient.request(apiUrl, jsonBody, RequestType.POST, ResponseStatus.class);
+        return RatingRequests.add(tmdbApiClient, ratingUrl(seriesId, seasonNumber, episodeNumber), guestSessionId, sessionId, rating);
     }
 
     /**
@@ -236,10 +219,10 @@ public class TmdbTvEpisodes {
      */
     public ResponseStatus deleteRating(int seriesId, int seasonNumber, int episodeNumber, String guestSessionId, String sessionId)
         throws TmdbException {
-        ApiUrl apiUrl = new ApiUrl(
-            TMDB_METHOD_TV, seriesId, TMDB_METHOD_TV_SEASON, seasonNumber, TMDB_METHOD_TV_EPISODE, episodeNumber, "rating")
-            .addQueryParam("session_id", sessionId)
-            .addQueryParam("guest_session_id", guestSessionId);
-        return tmdbApiClient.request(apiUrl, null, RequestType.DELETE, ResponseStatus.class);
+        return RatingRequests.delete(tmdbApiClient, ratingUrl(seriesId, seasonNumber, episodeNumber), guestSessionId, sessionId);
+    }
+
+    private ApiUrl ratingUrl(int seriesId, int seasonNumber, int episodeNumber) {
+        return new ApiUrl(TMDB_METHOD_TV, seriesId, TMDB_METHOD_TV_SEASON, seasonNumber, TMDB_METHOD_TV_EPISODE, episodeNumber, "rating");
     }
 }

@@ -1,7 +1,5 @@
 package uk.co.conoregan.themoviedbapi;
 
-import java.util.HashMap;
-
 import uk.co.conoregan.themoviedbapi.model.core.AccountStates;
 import uk.co.conoregan.themoviedbapi.model.core.ReviewResultsPage;
 import uk.co.conoregan.themoviedbapi.model.core.TvKeywords;
@@ -22,11 +20,9 @@ import uk.co.conoregan.themoviedbapi.model.tv.series.Translations;
 import uk.co.conoregan.themoviedbapi.model.tv.series.TvSeriesDb;
 import uk.co.conoregan.themoviedbapi.model.tv.series.TvSeriesListResultsPage;
 import uk.co.conoregan.themoviedbapi.tools.ApiUrl;
-import uk.co.conoregan.themoviedbapi.tools.RequestType;
 import uk.co.conoregan.themoviedbapi.tools.TmdbApiClient;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 import uk.co.conoregan.themoviedbapi.tools.appendtoresponse.TvSeriesAppendToResponse;
-import uk.co.conoregan.themoviedbapi.util.JsonUtil;
 
 /**
  * The movie database api for tv series. See the
@@ -360,19 +356,7 @@ public class TmdbTvSeries {
      * @throws TmdbException If there was an error making the request or mapping the response.
      */
     public ResponseStatus addRating(int seriesId, String guestSessionId, String sessionId, double rating) throws TmdbException {
-        if (rating < 0 || rating > 10) {
-            throw new IllegalArgumentException("Rating must be: 0 < rating <= 10");
-        }
-
-        ApiUrl apiUrl = new ApiUrl(TMDB_METHOD_TV, seriesId, "rating")
-            .addQueryParam("session_id", sessionId)
-            .addQueryParam("guest_session_id", guestSessionId);
-
-        HashMap<String, Object> body = new HashMap<>();
-        body.put("value", rating);
-
-        String jsonBody = JsonUtil.toJson(body);
-        return tmdbApiClient.request(apiUrl, jsonBody, RequestType.POST, ResponseStatus.class);
+        return RatingRequests.add(tmdbApiClient, ratingUrl(seriesId), guestSessionId, sessionId, rating);
     }
 
     /**
@@ -388,9 +372,10 @@ public class TmdbTvSeries {
      * @throws TmdbException If there was an error making the request or mapping the response.
      */
     public ResponseStatus deleteRating(int seriesId, String guestSessionId, String sessionId) throws TmdbException {
-        ApiUrl apiUrl = new ApiUrl(TMDB_METHOD_TV, seriesId, "rating")
-            .addQueryParam("session_id", sessionId)
-            .addQueryParam("guest_session_id", guestSessionId);
-        return tmdbApiClient.request(apiUrl, null, RequestType.DELETE, ResponseStatus.class);
+        return RatingRequests.delete(tmdbApiClient, ratingUrl(seriesId), guestSessionId, sessionId);
+    }
+
+    private ApiUrl ratingUrl(int seriesId) {
+        return new ApiUrl(TMDB_METHOD_TV, seriesId, "rating");
     }
 }
