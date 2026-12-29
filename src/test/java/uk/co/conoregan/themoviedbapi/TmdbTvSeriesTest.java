@@ -378,6 +378,15 @@ public class TmdbTvSeriesTest extends AbstractTmdbApiTest<TmdbTvSeries> {
         TestUtils.validateAbstractJsonMappingFields(videos);
     }
 
+    @Test
+    public void testGetVideosWithVideoLanguages() throws IOException, TmdbException {
+        String body = TestUtils.readTestFile("api_responses/tv_series/videos.json");
+        String url = "https://api.themoviedb.org/3/tv/123/videos?include_video_language=en%2Cit";
+        when(getRequestExecutor().execute(new TmdbRequest(url, RequestType.GET))).thenReturn(new TmdbResponse(200, body));
+
+        assertNotNull(getApiToTest().getVideos(123, null, "en", "it"));
+    }
+
     /**
      * Test for {@link TmdbTvSeries#getWatchProviders(int)} with an expected result.
      */
