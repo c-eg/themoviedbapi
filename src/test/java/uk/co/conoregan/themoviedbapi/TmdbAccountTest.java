@@ -174,11 +174,7 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
 
         MovieResultsPage movieResultsPage = getApiToTest().getFavoriteMovies(accountId, sessionId, language, page, sortBy);
         assertNotNull(movieResultsPage);
-
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**
@@ -306,11 +302,7 @@ public class TmdbAccountTest extends AbstractTmdbApiTest<TmdbAccount> {
 
         MovieResultsPage movieResultsPage = getApiToTest().getWatchListMovies(accountId, sessionId, language, page, sortBy);
         assertNotNull(movieResultsPage);
-
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**

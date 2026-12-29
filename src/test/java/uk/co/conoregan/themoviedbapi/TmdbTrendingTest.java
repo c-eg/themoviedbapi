@@ -61,11 +61,7 @@ public class TmdbTrendingTest extends AbstractTmdbApiTest<TmdbTrending> {
 
         MovieResultsPage movieResults = getApiToTest().getMovies(TimeWindow.WEEK, "en-US");
         assertNotNull(movieResults);
-
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(movieResults, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(movieResults, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**

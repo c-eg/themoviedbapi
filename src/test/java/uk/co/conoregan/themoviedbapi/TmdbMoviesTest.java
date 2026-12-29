@@ -3,6 +3,7 @@ package uk.co.conoregan.themoviedbapi;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.core.AccountStates;
@@ -42,6 +43,11 @@ import static uk.co.conoregan.themoviedbapi.tools.ApiUrl.TMDB_API_BASE_URL;
  * Tests for {@link TmdbMovies}.
  */
 public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
+    private static final List<String> UNAPPENDED_MOVIE_FIELDS = Stream.of(
+        "accountStates", "alternativeTitles", "credits", "changes", "externalIds", "images", "keywords", "recommendations",
+        "releaseDates", "lists", "reviews", "similar", "translations", "videos", "watchProviders"
+    ).map(field -> MovieDb.class.getName() + "." + field).toList();
+
     @Override
     public TmdbMovies createApiToTest() {
         return getTmdbApi().getMovies();
@@ -61,23 +67,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
         assertNull(movie.getImages());
 
         ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .nullFieldsToIgnore(List.of(
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.accountStates",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.alternativeTitles",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.credits",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.changes",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.externalIds",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.images",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.keywords",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.recommendations",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.releaseDates",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.lists",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.reviews",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.similar",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.translations",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.videos",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.watchProviders"
-            ))
+            .nullFieldsToIgnore(UNAPPENDED_MOVIE_FIELDS)
             .build();
         TestUtils.validateAbstractJsonMappingFields(movie, validatorConfig);
     }
@@ -102,8 +92,8 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
         // origin_country is only returned by the details endpoint, not in nested results or other endpoints
         ValidatorConfig validatorConfig = ValidatorConfig.builder()
             .emptyCollectionFieldsToIgnore(List.of(
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.recommendations.results.originCountry",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.similar.results.originCountry"
+                MovieDb.class.getName() + ".recommendations.results.originCountry",
+                MovieDb.class.getName() + ".similar.results.originCountry"
             ))
             .build();
         TestUtils.validateAbstractJsonMappingFields(movie, validatorConfig);
@@ -220,27 +210,8 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
         assertNotNull(movie);
 
         ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .nullFieldsToIgnore(List.of(
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.accountStates",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.alternativeTitles",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.credits",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.changes",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.externalIds",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.images",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.keywords",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.recommendations",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.releaseDates",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.lists",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.reviews",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.similar",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.translations",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.videos",
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.watchProviders"
-            ))
-            .emptyCollectionFieldsToIgnore(List.of(
-                // origin_country is NOT returned by the 'latest' movie endpoint
-                "uk.co.conoregan.themoviedbapi.model.movies.MovieDb.originCountry"
-            ))
+            .nullFieldsToIgnore(UNAPPENDED_MOVIE_FIELDS)
+            .emptyCollectionFieldsToIgnore(List.of(MovieDb.class.getName() + ".originCountry"))
             .build();
         TestUtils.validateAbstractJsonMappingFields(movie, validatorConfig);
     }
@@ -270,14 +241,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
 
         MovieResultsPage recommendations = getApiToTest().getRecommendations(123, "en-US", 1);
         assertNotNull(recommendations);
-
-        // origin_country is NOT returned for movie recommendations
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of(
-                "uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"
-            ))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(recommendations, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(recommendations, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**
@@ -319,14 +283,7 @@ public class TmdbMoviesTest extends AbstractTmdbApiTest<TmdbMovies> {
 
         MovieResultsPage similar = getApiToTest().getSimilar(123, "en-US", null);
         assertNotNull(similar);
-
-        // origin_country is NOT returned for similar movies
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of(
-                "uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"
-            ))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(similar, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(similar, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**

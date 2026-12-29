@@ -32,14 +32,14 @@ public final class TestUtils {
     }
 
     /**
-     * Tests the given object for null fields and new items.
+     * Checks all mapped objects for unknown fields and the fixture sample for missing data.
      */
     public static void validateAbstractJsonMappingFields(AbstractJsonMapping objectToCheck) {
         validateAbstractJsonMappingFields(objectToCheck, ValidatorConfig.builder().build());
     }
 
     /**
-     * Tests the given object for null fields and new items.
+     * Checks all mapped objects for unknown fields and the fixture sample for missing data using the given expectations.
      */
     public static void validateAbstractJsonMappingFields(AbstractJsonMapping objectToCheck, ValidatorConfig validatorConfig) {
         AbstractJsonMappingValidator abstractJsonMappingValidator = new AbstractJsonMappingValidator(objectToCheck, validatorConfig);

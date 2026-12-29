@@ -90,11 +90,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
 
         MovieResultsPage movieResultsPage = getApiToTest().searchMovie("batman", null, "en-US", null, null, null, null);
         assertNotNull(movieResultsPage);
-
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**
@@ -109,10 +105,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
         MultiResultsPage multiResultsPage = getApiToTest().searchMulti("batman", null, "en-US", null);
         assertNotNull(multiResultsPage);
 
-        ValidatorConfig multiValidatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.multi.MultiResultsPage.results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(multiResultsPage, multiValidatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(multiResultsPage);
 
         List<Multi> results = multiResultsPage.getResults();
 
@@ -128,7 +121,7 @@ public class TmdbSearchTest extends AbstractTmdbApiTest<TmdbSearch> {
         assertEquals(Multi.MediaType.MOVIE, multiMovie.getMediaType());
 
         ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.multi.MultiMovie.originCountry"))
+            .emptyCollectionFieldsToIgnore(List.of(MultiMovie.class.getName() + ".originCountry"))
             .build();
         TestUtils.validateAbstractJsonMappingFields((MultiMovie) multiMovie, validatorConfig);
 

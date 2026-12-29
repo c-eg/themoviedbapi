@@ -1,7 +1,6 @@
 package uk.co.conoregan.themoviedbapi;
 
 import java.io.IOException;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
@@ -45,11 +44,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
 
         MovieResultsPage movieResultsPage = getApiToTest().getMovie(discoverMovieParamBuilder);
         assertNotNull(movieResultsPage);
-
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**
@@ -63,11 +58,7 @@ public class TmdbDiscoverTest extends AbstractTmdbApiTest<TmdbDiscover> {
 
         MovieResultsPage movieResultsPage = getApiToTest().getMovie(null);
         assertNotNull(movieResultsPage);
-
-        ValidatorConfig validatorConfig = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of("uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage.results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, validatorConfig);
+        TestUtils.validateAbstractJsonMappingFields(movieResultsPage, ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
     }
 
     /**

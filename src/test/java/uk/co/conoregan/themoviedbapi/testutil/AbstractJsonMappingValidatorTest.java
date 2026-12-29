@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static uk.co.conoregan.themoviedbapi.testutil.ValidatorConfig.MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY;
 import static uk.co.conoregan.themoviedbapi.util.JsonUtil.OBJECT_MAPPER;
 
 /**
@@ -29,10 +30,8 @@ class AbstractJsonMappingValidatorTest {
         MovieResultsPage movies = OBJECT_MAPPER.treeToValue(response, MovieResultsPage.class);
         assertEquals(20, movies.getResults().size());
 
-        ValidatorConfig config = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of(MovieResultsPage.class.getName() + ".results.originCountry"))
-            .build();
-        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(movies, config));
+        AssertionError failure = assertThrows(AssertionError.class,
+            () -> TestUtils.validateAbstractJsonMappingFields(movies, MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY));
         assertTrue(failure.getMessage().contains("results[1].unexpected_movie_field"), failure::getMessage);
     }
 
@@ -41,13 +40,11 @@ class AbstractJsonMappingValidatorTest {
         JsonNode response = OBJECT_MAPPER.readTree(TestUtils.readTestFile("api_responses/discover/movies.json"));
         ((ObjectNode) response.at("/results/1")).remove(List.of("poster_path", "genre_ids"));
         MovieResultsPage movies = OBJECT_MAPPER.treeToValue(response, MovieResultsPage.class);
-        ValidatorConfig config = ValidatorConfig.builder()
-            .emptyCollectionFieldsToIgnore(List.of(MovieResultsPage.class.getName() + ".results.originCountry"))
-            .build();
-        TestUtils.validateAbstractJsonMappingFields(movies, config);
+        TestUtils.validateAbstractJsonMappingFields(movies, MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY);
 
         Collections.swap(movies.getResults(), 0, 1);
-        AssertionError failure = assertThrows(AssertionError.class, () -> TestUtils.validateAbstractJsonMappingFields(movies, config));
+        AssertionError failure = assertThrows(AssertionError.class,
+            () -> TestUtils.validateAbstractJsonMappingFields(movies, MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY));
         assertTrue(failure.getMessage().contains("results.posterPath"), failure::getMessage);
     }
 

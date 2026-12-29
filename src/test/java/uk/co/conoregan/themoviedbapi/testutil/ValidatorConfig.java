@@ -6,6 +6,7 @@ import java.util.Set;
 
 import lombok.Builder;
 import lombok.Getter;
+import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
 
 /**
  * Validation configuration to customise how {@link AbstractJsonMappingValidator} validates.
@@ -13,6 +14,11 @@ import lombok.Getter;
 @Builder
 @Getter
 public class ValidatorConfig {
+    /** Movie list and search responses omit the origin_country returned by movie details. */
+    public static final ValidatorConfig MOVIE_RESULTS_WITHOUT_ORIGIN_COUNTRY = ValidatorConfig.builder()
+        .emptyCollectionFieldsToIgnore(List.of(MovieResultsPage.class.getName() + ".results.originCountry"))
+        .build();
+
     /** Exact indexed paths for fields the fixture expects Jackson to leave in getNewItems(). */
     @Builder.Default
     private Set<String> expectedUnknownFields = Set.of();
